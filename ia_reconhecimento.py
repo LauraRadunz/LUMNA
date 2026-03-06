@@ -64,5 +64,19 @@ def gravar_e_analisar_audio():
 
 
 # Área de execução principal (É o 'public static void main(String[] args)' do Java!)
+# --- Área de execução principal ---
 if __name__ == "__main__":
-    gravar_e_analisar_audio()
+    print("🟢 Iniciando o monitoramento contínuo! (Pressione Ctrl + C no terminal para parar)")
+    
+    # O 'try' tenta executar o código abaixo sem parar
+    try:
+        # O famoso "Loop Infinito"
+        while True: 
+            gravar_e_analisar_audio()
+            
+            # Imprime uma linha pontilhada só para separar as leituras e ficar bonito no terminal
+            print("-" * 50) 
+            
+    # O 'except' captura o momento em que vocês apertam Ctrl+C no teclado
+    except KeyboardInterrupt:
+        print("\n🛑 Sistema de escuta encerrado por vocês.")
