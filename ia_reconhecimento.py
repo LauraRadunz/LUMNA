@@ -22,23 +22,59 @@ def carregar_nomes_das_classes():
     return nomes
 
 classes_de_som = carregar_nomes_das_classes()
-
-# 1. A NOSSA MEMÓRIA (Equivalente ao HashMap do Java)
-# Vai guardar o nome do som e a probabilidade dele no ciclo anterior
 historico_probabilidades = {}
 
-# 2. LISTA DE SONS CRÍTICOS (Em inglês, como o YAMNet reconhece)
-# Se algum desses aparecer no Top 5, mesmo com probabilidade baixa, nós vamos alertar!
+def simplificar_categoria(nome_original):
+    nome_lower = nome_original.lower()
+    
+    # 1. SUPER LISTA DE MÚSICA (Atualizada e mais segura!)
+    # Retiramos 'horn' para não confundir com buzina de carro.
+    # Adicionamos orquestras, bandas, sinfonias e conjuntos.
+    palavras_musica = [
+        "music", "instrument", "piano", "keyboard", "guitar", "bass", 
+        "drum", "percussion", "cymbal", "tambourine", "rattle", "maraca", 
+        "xylophone", "glockenspiel", "vibraphone", "marimba", "harp", 
+        "gong", "synthesizer", "sampler", "violin", "cello", "viola", 
+        "flute", "sax", "trumpet", "trombone", "tuba", "brass", 
+        "woodwind", "clarinet", "oboe", "bassoon", "harmonica", "accordion", 
+        "bagpipes", "kazoo", "orchestra", "band", "symphony", "ensemble", 
+        "choir", "chorus", "singing", "chant", "concert",
+        "pop", "rock", "jazz", "blues", "hip hop", "rap", "country", 
+        "reggae", "classical", "metal", "punk", "electronic", "dance", 
+        "techno", "house", "trance", "dubstep", "ambient", "ska", "gospel", 
+        "soul", "funk", "disco", "tune", "beat", "melody", "rhythm", "harmony", 
+        "chorus", "verse", "bridge", "A capella", "opera", "aria", "lullaby",
+        "anthem", "jingle", "theme", "soundtrack", "score", "composition", 
+        "improvisation", "jam session", "solo", "duet", "trio", "quartet", 
+        "quintet", "sextet", "septet", "octet", "nonet", "decatet", "orchestra", 
+        "band", "symphony", "ensemble", "choir", "chorus", "singing", "chant", "concert"
+    ]
+    
+    # Verifica se ALGUMA das palavras musicais está no nome do som
+    if any(palavra in nome_lower for palavra in palavras_musica):
+        return "Música"
+    
+    # 2. Grupo Choro
+    if "cry" in nome_lower or "weep" in nome_lower or "sob" in nome_lower:
+        return "Choro"
+        
+    # 3. Grupo Voz
+    if "speech" in nome_lower or "conversation" in nome_lower or "talk" in nome_lower or "shout" in nome_lower:
+        return "Voz Humana"
+        
+    # 4. Grupo Alertas/Alarmes (Buzinas entram aqui ou mantêm o nome original)
+    if "alarm" in nome_lower or "siren" in nome_lower or "bell" in nome_lower or "beep" in nome_lower or "horn" in nome_lower:
+        return "Alarme/Campainha/Buzina"
+        
+    return nome_original
+
+# Lista de sons que merecem um aviso especial se aparecerem
 sons_criticos = [
-    "Crying, weeping",       # Choro genérico
-    "Baby cry, infant cry",  # Choro de bebê
-    "Doorbell",              # Campainha
-    "Siren",                 # Sirene
-    "Alarm clock"            # Despertador/Alarme
+    "Choro", 
+    "Alarme/Campainha/Buzina"
 ]
 
 def gravar_e_analisar_audio():
-    # Avisamos o Python que vamos usar a variável global de memória
     global historico_probabilidades 
     
     print(f"\n🎤 Escutando o ambiente...")
@@ -49,48 +85,47 @@ def gravar_e_analisar_audio():
     pontuacoes, _, _ = modelo_yamnet(audio_1d)
     probabilidades_medias = np.mean(pontuacoes, axis=0)
 
-    # 3. PEGANDO O TOP 5
-    # O argsort ordena do menor para o maior. 
-    # Pegamos os 5 últimos [-5:] e invertemos a ordem [::-1] para o maior ficar no topo.
-    indices_top5 = np.argsort(probabilidades_medias)[-5:][::-1]
+    indices_top20 = np.argsort(probabilidades_medias)[-20:][::-1]
 
-    print("🎧 Top 5 sons detectados agora:")
+    print("🎧 Top 5 sons DISTINTOS detectados:")
     
-    novo_historico = {} # Memória temporária para o ciclo atual
+    sons_distintos = {} 
+    novo_historico = {}
 
-    # 4. O FILTRO MATEMÁTICO
-    for indice in indices_top5:
-        nome_som = classes_de_som[indice]
+    for indice in indices_top20:
+        nome_original = classes_de_som[indice]
         prob_atual = probabilidades_medias[indice]
         
-        # Busca a probabilidade desse som no ciclo anterior (se não achar, assume 0.0)
-        prob_anterior = historico_probabilidades.get(nome_som, 0.0)
+        # Filtra o nome antes de colocar na tela
+        categoria_macro = simplificar_categoria(nome_original)
         
-        # Calcula a diferença (o salto)
-        salto = prob_atual - prob_anterior
-        
-        # Salva na memória temporária para o próximo ciclo
-        novo_historico[nome_som] = prob_atual
-        
-        print(f" -> {nome_som}: {prob_atual * 100:.1f}% (Variação: {salto * 100:+.1f}%)")
-        
-        # --- REGRAS DE ALERTA ---
-        
-        # Regra A: Som Repentino (Subiu mais de 15% de uma vez)
-        if salto > 0.15:
-            print(f"   ⚠️ ATENÇÃO: '{nome_som}' começou repentinamente!")
+        # Anti-repetição
+        if categoria_macro in sons_distintos:
+            continue 
             
-        # Regra B: Som Crítico no fundo (Está na nossa lista e passou de 5% de certeza)
-        if nome_som in sons_criticos and prob_atual > 0.05:
-            print(f"   🚨 ALERTA CRÍTICO: Identificamos '{nome_som}' no ambiente!")
+        sons_distintos[categoria_macro] = prob_atual
+        
+        # Calcula variação (salto)
+        prob_anterior = historico_probabilidades.get(categoria_macro, 0.0)
+        salto = prob_atual - prob_anterior
+        novo_historico[categoria_macro] = prob_atual
+        
+        print(f" -> {categoria_macro}: {prob_atual * 100:.1f}% (Variação: {salto * 100:+.1f}%)")
+        
+        # Regras de Alerta
+        if salto > 0.15:
+            print(f"   ⚠️ ATENÇÃO: '{categoria_macro}' começou repentinamente!")
+            
+        if categoria_macro in sons_criticos and prob_atual > 0.05:
+            print(f"   🚨 ALERTA CRÍTICO: Identificamos '{categoria_macro}' no ambiente!")
+            
+        if len(sons_distintos) == 5:
+            break
 
-    # Atualiza a memória global para a próxima rodada
     historico_probabilidades = novo_historico
 
-
-# --- Área de execução principal ---
 if __name__ == "__main__":
-    print("🟢 Iniciando o monitoramento avançado com Filtro Top 5!")
+    print("🟢 Iniciando monitoramento! (Buzinas agora disparam alertas de segurança)")
     try:
         while True: 
             gravar_e_analisar_audio()
