@@ -1,82 +1,99 @@
-# Importando as bibliotecas (Igual ao 'import' do Java)
 import tensorflow as tf
 import tensorflow_hub as hub
 import numpy as np
 import sounddevice as sd
 import csv
 
-# 1. Configurações Iniciais (Constantes)
-TAXA_AMOSTRAGEM = 16000 # 16 kHz, exigência do YAMNet
-DURACAO_SEGUNDOS = 3    # Vamos escutar o ambiente de 3 em 3 segundos
+# --- Configurações Iniciais ---
+TAXA_AMOSTRAGEM = 16000 
+DURACAO_SEGUNDOS = 3    
 
-print("Carregando o modelo YAMNet da internet... (Pode demorar um pouquinho na primeira vez)")
-# Aqui carregamos o "cérebro". O TF Hub baixa o modelo direto do Google e guarda no cache.
+print("Carregando o modelo YAMNet...")
 modelo_yamnet = hub.load('https://tfhub.dev/google/yamnet/1')
 
-# Função para pegar os nomes dos 521 sons (equivalente a um método em Java)
 def carregar_nomes_das_classes():
-    # O modelo já traz um arquivo CSV embutido com os nomes dos sons
     caminho_arquivo_csv = modelo_yamnet.class_map_path().numpy()
     nomes = []
-    
     with open(caminho_arquivo_csv, 'r') as arquivo:
         leitor = csv.reader(arquivo)
-        next(leitor) # Pula a primeira linha (cabeçalho)
+        next(leitor) 
         for linha in leitor:
-            nomes.append(linha[2]) # A coluna 2 contém o nome do som em inglês
-            
+            nomes.append(linha[2]) 
     return nomes
 
-# Guardamos a lista de nomes numa variável
 classes_de_som = carregar_nomes_das_classes()
 
+# 1. A NOSSA MEMÓRIA (Equivalente ao HashMap do Java)
+# Vai guardar o nome do som e a probabilidade dele no ciclo anterior
+historico_probabilidades = {}
+
+# 2. LISTA DE SONS CRÍTICOS (Em inglês, como o YAMNet reconhece)
+# Se algum desses aparecer no Top 5, mesmo com probabilidade baixa, nós vamos alertar!
+sons_criticos = [
+    "Crying, weeping",       # Choro genérico
+    "Baby cry, infant cry",  # Choro de bebê
+    "Doorbell",              # Campainha
+    "Siren",                 # Sirene
+    "Alarm clock"            # Despertador/Alarme
+]
+
 def gravar_e_analisar_audio():
-    print(f"\n🎤 Gravando {DURACAO_SEGUNDOS} segundos... Faça algum barulho (fale, bata palma, tussa)!")
+    # Avisamos o Python que vamos usar a variável global de memória
+    global historico_probabilidades 
     
-    # Ativa o microfone. O 'dtype=float32' é porque a IA só entende números decimais
-    gravacao = sd.rec(int(DURACAO_SEGUNDOS * TAXA_AMOSTRAGEM), 
-                      samplerate=TAXA_AMOSTRAGEM, 
-                      channels=1, 
-                      dtype='float32')
+    print(f"\n🎤 Escutando o ambiente...")
+    gravacao = sd.rec(int(DURACAO_SEGUNDOS * TAXA_AMOSTRAGEM), samplerate=TAXA_AMOSTRAGEM, channels=1, dtype='float32')
+    sd.wait()
     
-    sd.wait() # Pausa o código até terminar de gravar os 3 segundos
-    print("🧠 Analisando o som...")
-
-    # O microfone entrega uma matriz (Array 2D), mas o YAMNet quer uma linha reta (Array 1D)
-    # O np.reshape faz esse "achatamento"
     audio_1d = np.reshape(gravacao, -1)
-
-    # Passamos o áudio para a Inteligência Artificial!
-    # Ela retorna 3 coisas, mas só nos importam as 'pontuacoes' (probabilidades)
-    pontuacoes, embeddings, espectrograma = modelo_yamnet(audio_1d)
-
-    # O YAMNet analisa o áudio em pedacinhos de meio segundo. 
-    # Vamos fazer a média (mean) para saber a probabilidade do som nos 3 segundos inteiros.
+    pontuacoes, _, _ = modelo_yamnet(audio_1d)
     probabilidades_medias = np.mean(pontuacoes, axis=0)
 
-    # Pega a posição (index) do som com a maior nota (Top 1)
-    indice_vencedor = np.argmax(probabilidades_medias)
-    som_detectado = classes_de_som[indice_vencedor]
-    probabilidade = probabilidades_medias[indice_vencedor]
+    # 3. PEGANDO O TOP 5
+    # O argsort ordena do menor para o maior. 
+    # Pegamos os 5 últimos [-5:] e invertemos a ordem [::-1] para o maior ficar no topo.
+    indices_top5 = np.argsort(probabilidades_medias)[-5:][::-1]
 
-    # Imprime o resultado formatado (O 'f' antes da string é como concatenar com '+' no Java)
-    print(f"Som principal detectado: ** {som_detectado} ** (Certeza: {probabilidade * 100:.2f}%)")
+    print("🎧 Top 5 sons detectados agora:")
+    
+    novo_historico = {} # Memória temporária para o ciclo atual
+
+    # 4. O FILTRO MATEMÁTICO
+    for indice in indices_top5:
+        nome_som = classes_de_som[indice]
+        prob_atual = probabilidades_medias[indice]
+        
+        # Busca a probabilidade desse som no ciclo anterior (se não achar, assume 0.0)
+        prob_anterior = historico_probabilidades.get(nome_som, 0.0)
+        
+        # Calcula a diferença (o salto)
+        salto = prob_atual - prob_anterior
+        
+        # Salva na memória temporária para o próximo ciclo
+        novo_historico[nome_som] = prob_atual
+        
+        print(f" -> {nome_som}: {prob_atual * 100:.1f}% (Variação: {salto * 100:+.1f}%)")
+        
+        # --- REGRAS DE ALERTA ---
+        
+        # Regra A: Som Repentino (Subiu mais de 15% de uma vez)
+        if salto > 0.15:
+            print(f"   ⚠️ ATENÇÃO: '{nome_som}' começou repentinamente!")
+            
+        # Regra B: Som Crítico no fundo (Está na nossa lista e passou de 5% de certeza)
+        if nome_som in sons_criticos and prob_atual > 0.05:
+            print(f"   🚨 ALERTA CRÍTICO: Identificamos '{nome_som}' no ambiente!")
+
+    # Atualiza a memória global para a próxima rodada
+    historico_probabilidades = novo_historico
 
 
-# Área de execução principal (É o 'public static void main(String[] args)' do Java!)
 # --- Área de execução principal ---
 if __name__ == "__main__":
-    print("🟢 Iniciando o monitoramento contínuo! (Pressione Ctrl + C no terminal para parar)")
-    
-    # O 'try' tenta executar o código abaixo sem parar
+    print("🟢 Iniciando o monitoramento avançado com Filtro Top 5!")
     try:
-        # O famoso "Loop Infinito"
         while True: 
             gravar_e_analisar_audio()
-            
-            # Imprime uma linha pontilhada só para separar as leituras e ficar bonito no terminal
             print("-" * 50) 
-            
-    # O 'except' captura o momento em que vocês apertam Ctrl+C no teclado
     except KeyboardInterrupt:
-        print("\n🛑 Sistema de escuta encerrado por vocês.")
+        print("\n🛑 Sistema encerrado.")
