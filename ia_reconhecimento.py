@@ -4,14 +4,6 @@ import numpy as np
 import sounddevice as sd
 import csv
 
-# --- Códigos de Cor para o Terminal ---
-C_AZUL = '\033[94m'
-C_VERMELHO = '\033[91m'
-C_AMARELO = '\033[93m'
-C_VERDE = '\033[92m'
-C_ROXO = '\033[95m'
-C_RESET = '\033[0m' # Volta para a cor normal do terminal
-
 TAXA_AMOSTRAGEM = 16000 
 DURACAO_SEGUNDOS = 3    
 
@@ -29,55 +21,50 @@ def carregar_nomes_das_classes():
     return nomes
 
 classes_de_som = carregar_nomes_das_classes()
-historico_probabilidades = {}
 
-def processar_som(nome_original):
+def simplificar_categoria(nome_original):
     nome_lower = nome_original.lower()
     
-    # 🔵 AZUL: Choros
-    if any(p in nome_lower for p in ["cry", "weep", "sob"]):
-        return "Choro", C_AZUL, "AZUL"
+    # Dicionário expandido baseado nas 521 classes do YAMNet
+    mapeamento = {
+        "Alerta máximo (emergência real)": ["siren", "fire alarm", "smoke detector"],
+        "Alertas de veículos": ["foghorn", "police", "ambulance", "fire engine", "reversing beeps"],
+        "Explosões e tiros": ["explosion", "gunshot", "gunfire", "machine gun", "artillery", "fireworks", "firecracker", "burst", "pop", "boom", "cap gun", "fusillade", "eruption"],
+        "Alertas do celular / alarmes": ["telephone", "ringtone", "dial tone", "busy signal", "alarm clock", "buzzer"],
+        "Alertas de trânsito": ["horn", "car alarm", "train whistle", "toot"],
         
-    # 🔴 VERMELHO: Perigo extremo e Sirenes
-    if any(p in nome_lower for p in ["siren", "fire alarm", "smoke detector", "gunshot", "explosion", "emergency"]):
-        return "Perigo/Incêndio", C_VERMELHO, "VERMELHO"
+        "Animais": ["animal", "pet", "livestock", "dog", "cat", "horse", "cow", "pig", "bird", "sheep", "goat", "fowl", "chicken", "turkey", "duck", "goose", "pigeon", "crow", "owl", "mouse", "rodent", "insect", "cricket", "mosquito", "fly", "bee", "frog", "snake", "whale", "bark", "yip", "howl", "bow-wow", "purr", "meow", "hiss", "caterwaul", "neigh", "moo", "oink", "bleat", "cluck", "gobble", "quack", "honk", "roar", "chirp", "tweet", "squawk", "coo", "caw", "hoot", "croak", "rattle"],
         
-    # 🟡 AMARELO: Coisas da casa
-    if any(p in nome_lower for p in ["doorbell", "microwave", "washing machine", "blender", "vacuum", "domestic sounds"]):
-        return "Aviso Doméstico", C_AMARELO, "AMARELO"
+        "Choro": ["cry", "crying", "sobbing", "whimper"],
+        "Gritos": ["shout", "bellow", "whoop", "yell", "screaming"],
+        "Risadas": ["laugh", "laughter", "giggle", "snicker", "chuckle"],
+        "Gemidos e murmúrios": ["wail", "moan", "sigh", "groan", "grunt"],
+        "Sons do corpo / Fisiológicos": ["breathing", "wheeze", "snoring", "gasp", "pant", "snort", "cough", "throat clearing", "sneeze", "sniff", "chewing", "biting", "gargling", "stomach rumble", "burping", "eructation", "hiccup", "fart", "heart"],
         
-    # 🟢 VERDE: Celular e Notificações
-    if any(p in nome_lower for p in ["alarm clock", "ringtone", "telephone", "cell phone", "notification"]):
-        return "Dispositivo/Notificação", C_VERDE, "VERDE"
+        "Atenção casa": ["doorbell", "ding-dong", "knock", "tap", "door", "slam", "squeak"],
+        "Sons comuns da casa": ["blender", "sink", "bathtub", "hair dryer", "toothbrush", "vacuum", "dishes", "pots", "cutlery", "chopping", "frying", "microwave", "cupboard", "drawer", "keys", "coin", "scissors", "shaver", "typing", "keyboard", "writing", "clock", "sewing machine", "fan", "air conditioning", "zipper", "step", "walk", "shuffle"],
         
-    # 🟣 ROXO: Atenção intermediária (Buzina, cães latindo, vidro quebrando, gritos)
-    if any(p in nome_lower for p in ["glass", "shatter", "dog", "bark", "car alarm", "horn", "screaming"]):
-        return "Atenção/Alerta", p, C_ROXO, "ROXO"
+        "Conversação e multidões": ["speech", "conversation", "narration", "monologue", "babbling", "whispering", "crowd", "applause", "chatter", "hubbub", "cheering"],
+        
+        "Música e Instrumentos": ["music", "singing", "choir", "instrument", "guitar", "piano", "drum", "violin", "flute", "jazz", "rock", "pop", "techno", "song", "percussion", "wood block", "tambourine", "rattle", "gong", "bell", "chime", "accordion", "banjo", "ukulele", "synthesizer", "brass", "orchestra", "bass", "cymbal", "hi-hat", "marimba", "xylophone", "harp", "harmonica", "beatboxing", "melody", "vocal"],
+        
+        "Veículos e transporte": ["car", "truck", "bus", "motorcycle", "train", "subway", "aircraft", "helicopter", "bicycle", "boat", "ship", "engine", "tire", "brake", "skidding", "race"],
+        "Sons da natureza": ["wind", "rain", "thunder", "water", "stream", "ocean", "fire", "drop", "storm", "waterfall", "surf", "steam", "gurgling", "crackle", "rustling"],
+        "Ferramentas e mecânica": ["drill", "mower", "chainsaw", "printer", "hammer", "jackhammer", "saw", "tool", "ratchet", "gear", "pulley"],
+        
+        "Impactos e ações físicas": ["bang", "slap", "smack", "smash", "crash", "breaking", "bouncing", "scratch", "tearing", "chop", "splinter", "crack", "clink", "shatter", "splash", "squish", "thump", "thud"],
+        "Pequenos sons digitais/gerais": ["beep", "ping", "ding", "click", "rumble", "plop", "hum", "zing", "boing", "crunch", "bleep", "pulse"],
+        "Ambiente acústico": ["silence", "echo", "noise", "static", "room", "inside", "outside", "reverberation", "distortion", "cacophony"]
+    }
 
-    # ⚪ SUPER LISTA DE MÚSICA (Fica sem cor especial no terminal)
-    palavras_musica = [
-        "music", "instrument", "piano", "keyboard", "guitar", "bass", 
-        "drum", "percussion", "cymbal", "tambourine", "rattle", "maraca", 
-        "xylophone", "glockenspiel", "vibraphone", "marimba", "harp", 
-        "gong", "synthesizer", "sampler", "violin", "cello", "viola", 
-        "flute", "sax", "trumpet", "trombone", "tuba", "brass", 
-        "woodwind", "clarinet", "oboe", "bassoon", "harmonica", "accordion", 
-        "bagpipes", "kazoo", "orchestra", "band", "symphony", "ensemble", 
-        "choir", "chorus", "singing", "chant", "concert",
-        "pop", "rock", "jazz", "blues", "hip hop", "rap", "country", 
-        "reggae", "classical", "metal", "punk", "electronic", "dance", 
-        "techno", "house", "trance", "dubstep", "ambient", "ska", "gospel", 
-        "soul", "funk", "disco", "tune", "beat", "melody", "harmony", "rhythm", "vocal", "lyric", "song", "album", "artist", "band", "concert", "festival", "orchestra", "symphony", "choir", "chorus", "singing", "chant", "pop", "rock", "jazz", "blues", "hip hop", "rap", "country", "reggae", "classical", "metal", "punk", "electronic", "dance", "techno", "house", "trance", "dubstep", "ambient", "ska", "gospel", "soul", "funk", "disco"
-    ]
-    if any(p in nome_lower for p in palavras_musica):
-        return "Música", C_RESET, None
-    
-    # Se não for nada disso, retorna o nome normal sem cor
-    return nome_original, C_RESET, None
+    for categoria, palavras_chave in mapeamento.items():
+        for palavra in palavras_chave:
+            if palavra in nome_lower:
+                return categoria
+                
+    return nome_original
 
 def gravar_e_analisar_audio():
-    global historico_probabilidades 
-    
     print(f"\n🎤 Escutando o ambiente...")
     gravacao = sd.rec(int(DURACAO_SEGUNDOS * TAXA_AMOSTRAGEM), samplerate=TAXA_AMOSTRAGEM, channels=1, dtype='float32')
     sd.wait()
@@ -86,49 +73,32 @@ def gravar_e_analisar_audio():
     pontuacoes, _, _ = modelo_yamnet(audio_1d)
     probabilidades_medias = np.mean(pontuacoes, axis=0)
 
-    indices_top20 = np.argsort(probabilidades_medias)[-20:][::-1]
+    indices_todos = np.argsort(probabilidades_medias)[::-1]
 
-    print("🎧 Top 5 sons DISTINTOS detectados:")
+    print("🎧 Top 5 CATEGORIAS detectadas:")
     
-    sons_distintos = {} 
-    novo_historico = {}
+    categorias_distintas = {} 
 
-    for indice in indices_top20:
+    for indice in indices_todos:
         nome_original = classes_de_som[indice]
         prob_atual = probabilidades_medias[indice]
         
-        # Agora nossa função retorna 3 coisas!
-        categoria_macro, cor_ansi, nome_cor = processar_som(nome_original)
+        if prob_atual < 0.01 and len(categorias_distintas) > 0:
+            continue
         
-        if categoria_macro in sons_distintos:
+        categoria_macro = simplificar_categoria(nome_original)
+        
+        if categoria_macro in categorias_distintas:
             continue 
             
-        sons_distintos[categoria_macro] = prob_atual
+        categorias_distintas[categoria_macro] = prob_atual
+        print(f" -> {categoria_macro}: {prob_atual * 100:.1f}%")
         
-        prob_anterior = historico_probabilidades.get(categoria_macro, 0.0)
-        salto = prob_atual - prob_anterior
-        novo_historico[categoria_macro] = prob_atual
-        
-        # Prepara a tag de luz se houver cor
-        tag_luz = f" [{cor_ansi}LUZ {nome_cor}{C_RESET}]" if nome_cor else ""
-        
-        # Imprime colorido!
-        print(f" -> {cor_ansi}{categoria_macro}{C_RESET}{tag_luz}: {prob_atual * 100:.1f}% (Variação: {salto * 100:+.1f}%)")
-        
-        # Mantém as regras de alerta rápido
-        if salto > 0.15:
-            print(f"   ⚠️ ATENÇÃO: '{categoria_macro}' começou repentinamente!")
-            
-        if nome_cor and prob_atual > 0.05:
-            print(f"   🚨 ALERTA CRÍTICO: Categoria {cor_ansi}{nome_cor}{C_RESET} acionada no ambiente!")
-            
-        if len(sons_distintos) == 5:
+        if len(categorias_distintas) == 5:
             break
 
-    historico_probabilidades = novo_historico
-
 if __name__ == "__main__":
-    print("🟢 Iniciando monitoramento com Mapeamento de Cores!")
+    print("🟢 Iniciando monitoramento focado nas Top 5 Categorias (Filtro em Inglês)!")
     try:
         while True: 
             gravar_e_analisar_audio()
