@@ -25,9 +25,9 @@ classes_de_som = carregar_nomes_das_classes()
 def simplificar_categoria(nome_original):
     nome_lower = nome_original.lower()
     
-    # Dicionário expandido baseado nas 521 classes do YAMNet
+    # Dicionário com as suas alterações: Synthesizer em Alerta Máximo e Microwave em Atenção Casa
     mapeamento = {
-        "Alerta máximo (emergência real)": ["siren", "fire alarm", "smoke detector"],
+        "Alerta máximo (emergência real)": ["siren", "fire alarm", "smoke detector", "synthesizer"],
         "Alertas de veículos": ["foghorn", "police", "ambulance", "fire engine", "reversing beeps"],
         "Explosões e tiros": ["explosion", "gunshot", "gunfire", "machine gun", "artillery", "fireworks", "firecracker", "burst", "pop", "boom", "cap gun", "fusillade", "eruption"],
         "Alertas do celular / alarmes": ["telephone", "ringtone", "dial tone", "busy signal", "alarm clock", "buzzer"],
@@ -41,12 +41,13 @@ def simplificar_categoria(nome_original):
         "Gemidos e murmúrios": ["wail", "moan", "sigh", "groan", "grunt"],
         "Sons do corpo / Fisiológicos": ["breathing", "wheeze", "snoring", "gasp", "pant", "snort", "cough", "throat clearing", "sneeze", "sniff", "chewing", "biting", "gargling", "stomach rumble", "burping", "eructation", "hiccup", "fart", "heart"],
         
-        "Atenção casa": ["doorbell", "ding-dong", "knock", "tap", "door", "slam", "squeak"],
-        "Sons comuns da casa": ["blender", "sink", "bathtub", "hair dryer", "toothbrush", "vacuum", "dishes", "pots", "cutlery", "chopping", "frying", "microwave", "cupboard", "drawer", "keys", "coin", "scissors", "shaver", "typing", "keyboard", "writing", "clock", "sewing machine", "fan", "air conditioning", "zipper", "step", "walk", "shuffle"],
+        "Atenção casa": ["doorbell", "ding-dong", "knock", "tap", "door", "slam", "squeak", "microwave"],
+        "Sons comuns da casa": ["blender", "sink", "bathtub", "hair dryer", "toothbrush", "vacuum", "dishes", "pots", "cutlery", "chopping", "frying", "cupboard", "drawer", "keys", "coin", "scissors", "shaver", "typing", "keyboard", "writing", "clock", "sewing machine", "fan", "air conditioning", "zipper", "step", "walk", "shuffle"],
         
         "Conversação e multidões": ["speech", "conversation", "narration", "monologue", "babbling", "whispering", "crowd", "applause", "chatter", "hubbub", "cheering"],
         
-        "Música e Instrumentos": ["music", "singing", "choir", "instrument", "guitar", "piano", "drum", "violin", "flute", "jazz", "rock", "pop", "techno", "song", "percussion", "wood block", "tambourine", "rattle", "gong", "bell", "chime", "accordion", "banjo", "ukulele", "synthesizer", "brass", "orchestra", "bass", "cymbal", "hi-hat", "marimba", "xylophone", "harp", "harmonica", "beatboxing", "melody", "vocal"],
+        # Synthesizer removido daqui
+        "Música e Instrumentos": ["music", "singing", "choir", "instrument", "guitar", "piano", "drum", "violin", "flute", "jazz", "rock", "pop", "techno", "song", "percussion", "wood block", "tambourine", "gong", "bell", "chime", "accordion", "banjo", "ukulele", "brass", "orchestra", "bass", "cymbal", "hi-hat", "marimba", "xylophone", "harp", "harmonica", "beatboxing", "melody", "vocal"],
         
         "Veículos e transporte": ["car", "truck", "bus", "motorcycle", "train", "subway", "aircraft", "helicopter", "bicycle", "boat", "ship", "engine", "tire", "brake", "skidding", "race"],
         "Sons da natureza": ["wind", "rain", "thunder", "water", "stream", "ocean", "fire", "drop", "storm", "waterfall", "surf", "steam", "gurgling", "crackle", "rustling"],
@@ -73,8 +74,43 @@ def gravar_e_analisar_audio():
     pontuacoes, _, _ = modelo_yamnet(audio_1d)
     probabilidades_medias = np.mean(pontuacoes, axis=0)
 
-    indices_todos = np.argsort(probabilidades_medias)[::-1]
+    # --- SISTEMA DE LUZES / CORES ---
+    alertas_disparados = []
+    
+    for indice in range(len(classes_de_som)):
+        nome_original = classes_de_som[indice].lower()
+        prob_pct = probabilidades_medias[indice] * 100
+        
+        # AZUL (>= 25%)
+        if prob_pct >= 25.0 and any(t in nome_original for t in ["crying", "sobbing", "baby cry", "infant cry", "whimper"]):
+            msg = "\033[94m🟦 LUZ AZUL ATIVADA: Possível choro detectado!\033[0m"
+            if msg not in alertas_disparados: alertas_disparados.append(msg)
+                
+        # VERMELHO (> 12%)
+        if prob_pct > 12.0 and any(t in nome_original for t in ["siren", "civil defense", "fire alarm", "smoke detector", "smoke alarm", "synthesizer"]):
+            msg = "\033[91m🟥 LUZ VERMELHA ATIVADA: Alerta Máximo / Emergência!\033[0m"
+            if msg not in alertas_disparados: alertas_disparados.append(msg)
+                
+        # AMARELO (> 10%)
+        if prob_pct > 10.0 and any(t in nome_original for t in ["doorbell", "ding-dong", "knock", "tap", "door", "slam", "squeak", "microwave"]):
+            msg = "\033[93m🟨 LUZ AMARELA ATIVADA: Atenção em casa (Porta/Batidas/Micro-ondas)!\033[0m"
+            if msg not in alertas_disparados: alertas_disparados.append(msg)
+                
+        # VERDE (> 15%)
+        if prob_pct > 15.0 and any(t in nome_original for t in ["telephone", "ringtone", "dtmf", "dial tone", "busy signal", "alarm clock"]):
+            msg = "\033[92m🟩 LUZ VERDE ATIVADA: Telefone ou Alarme tocando!\033[0m"
+            if msg not in alertas_disparados: alertas_disparados.append(msg)
 
+    # Imprime os alertas coloridos antes das categorias
+    if alertas_disparados:
+        print("\n" + "="*50)
+        for alerta in alertas_disparados:
+            print(alerta)
+        print("="*50 + "\n")
+
+
+    # --- EXIBIÇÃO TOP 5 PADRÃO ---
+    indices_todos = np.argsort(probabilidades_medias)[::-1]
     print("🎧 Top 5 CATEGORIAS detectadas:")
     
     categorias_distintas = {} 
@@ -98,7 +134,7 @@ def gravar_e_analisar_audio():
             break
 
 if __name__ == "__main__":
-    print("🟢 Iniciando monitoramento focado nas Top 5 Categorias (Filtro em Inglês)!")
+    print("🟢 Iniciando monitoramento com SISTEMA DE CORES e ALARMES!")
     try:
         while True: 
             gravar_e_analisar_audio()
