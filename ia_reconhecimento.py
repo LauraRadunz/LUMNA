@@ -5,7 +5,7 @@ import sounddevice as sd
 import csv
 
 TAXA_AMOSTRAGEM = 16000 
-DURACAO_SEGUNDOS = 3    
+DURACAO_SEGUNDOS = 1,5    
 
 print("Carregando o modelo YAMNet...")
 modelo_yamnet = hub.load('https://tfhub.dev/google/yamnet/1')
@@ -96,8 +96,8 @@ def gravar_e_analisar_audio():
             msg = "\033[93m🟨 LUZ AMARELA ATIVADA: Atenção em casa (Porta/Batidas/Micro-ondas)!\033[0m"
             if msg not in alertas_disparados: alertas_disparados.append(msg)
                 
-        # VERDE (> 15%)
-        if prob_pct > 15.0 and any(t in nome_original for t in ["telephone", "ringtone", "dtmf", "dial tone", "busy signal", "alarm clock"]):
+        # VERDE (> 10%)
+        if prob_pct > 10.0 and any(t in nome_original for t in ["telephone", "ringtone", "dtmf", "dial tone", "busy signal", "alarm clock"]):
             msg = "\033[92m🟩 LUZ VERDE ATIVADA: Telefone ou Alarme tocando!\033[0m"
             if msg not in alertas_disparados: alertas_disparados.append(msg)
 
