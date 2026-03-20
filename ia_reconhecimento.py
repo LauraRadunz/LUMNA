@@ -36,7 +36,7 @@ ALVOS_CONFIRMACAO = {
     "azul": 2,      # Choro precisa durar 3 segundos (2 turnos)
     "vermelha": 2,  # Sirenes precisam durar 3 segundos (2 turnos)
     "amarela": 1,   # Batidas/Micro-ondas são rápidas, 1 turno basta (mas com threshold alto)
-    "verde": 2      # Telefone tocando precisa durar 3 segundos (2 turnos)
+    "verde": 1     # Telefone tocando precisa durar 3 segundos (2 turnos)
 }
 # ===================================================================
 
