@@ -5,15 +5,18 @@ import sounddevice as sd
 import csv
 import time
 import threading
-import requests  # Biblioteca para conectar na internet
+import requests
 
+# ★ ・ ・ ・ ・ ・ ★ CONSTANTES E CONFIGURAÇÕES DE ÁUDIO ★ ・ ・ ・ ・ ・ ★
 TAXA_AMOSTRAGEM = 16000 
 DURACAO_SEGUNDOS = 1.5    
 
-# ================= CONFIGURAÇÕES DO TELEGRAM =================
+# ★ ・ ・ ・ ・ ・ ★ CONFIGURAÇÕES DA API DO TELEGRAM ★ ・ ・ ・ ・ ・ ★
+# TODO: Em ambiente de produção, migrar o Token e Chat ID para variáveis de ambiente (.env) por segurança.
 TELEGRAM_TOKEN = "8588625234:AAFXuJzVSKRhuMC38b5mB2mI9ASeKxIVZlk"
 TELEGRAM_CHAT_ID = "8112807679"
 
+# ★ ・ ・ ・ ・ ・ ★ Controle de Rate Limiting (Cooldown em segundos) para evitar spam na API ★ ・ ・ ・ ・ ・ ★
 COOLDOWN_TELEGRAM = {
     "azul": 10.0,
     "vermelha": 40.0,
@@ -21,29 +24,28 @@ COOLDOWN_TELEGRAM = {
     "verde": 10.0
 }
 ultimo_envio_telegram = { "azul": 0.0, "vermelha": 0.0, "amarela": 0.0, "verde": 0.0 }
-# ==============================================================
 
-# ================= CONFIGURAÇÕES DE TEMPO DOS LEDs =================
+# ★ ・ ・ ・ ・ ・ ★ GERENCIAMENTO DE ESTADO DOS LEDS ★ ・ ・ ・ ・ ・ ★
 tempos_luzes = { "azul": 0.0, "vermelha": 0.0, "amarela": 0.0, "verde": 0.0 }
-# ===================================================================
 
-# ================= FILTRO TEMPORAL (PROVA DOS NOVE) =================
-# Conta quantas vezes seguidas a IA ouviu o som
+# ★ ・ ・ ・ ・ ・ ★ PARÂMETROS DE DEBOUNCING (FILTRO TEMPORAL) ★ ・ ・ ・ ・ ・ ★
+# Contadores de detecção para validação de persistência do sinal de áudio
 contagem_deteccao = { "azul": 0, "vermelha": 0, "amarela": 0, "verde": 0 }
 
-# Define quantos turnos seguidos o som precisa acontecer para ser validado
+# Limiares de frames consecutivos requeridos para acionar cada categoria
 ALVOS_CONFIRMACAO = {
-    "azul": 2,      # Choro precisa durar 3 segundos (2 turnos)
-    "vermelha": 2,  # Sirenes precisam durar 3 segundos (2 turnos)
-    "amarela": 1,   # Batidas/Micro-ondas são rápidas, 1 turno basta (mas com threshold alto)
-    "verde": 1     # Telefone tocando precisa durar 3 segundos (2 turnos)
+    "azul": 2,      # Requer 3.0s de áudio contínuo
+    "vermelha": 2,  # Requer 3.0s de áudio contínuo
+    "amarela": 1,   # Sons transientes rápidos (ex: knock), validação imediata requerida
+    "verde": 1      # Requer 1.5s de áudio contínuo
 }
-# ===================================================================
 
-print("Carregando o modelo YAMNet...")
+# ★ ・ ・ ・ ・ ・ ★ Inicialização do modelo YAMNet (Transfer Learning) ★ ・ ・ ・ ・ ・ ★ 
+print("Carregando o modelo de rede neural YAMNet...")
 modelo_yamnet = hub.load('https://tfhub.dev/google/yamnet/1')
 
 def carregar_nomes_das_classes():
+    """Lê o arquivo CSV mapeado pelo modelo e extrai as 521 classes de áudio suportadas."""
     caminho_arquivo_csv = modelo_yamnet.class_map_path().numpy()
     nomes = []
     with open(caminho_arquivo_csv, 'r') as arquivo:
@@ -56,6 +58,10 @@ def carregar_nomes_das_classes():
 classes_de_som = carregar_nomes_das_classes()
 
 def simplificar_categoria(nome_original):
+    """
+    Agrupa as classes específicas do YAMNet em categorias macro predefinidas
+    para facilitar a extração de dados e visualização do usuário.
+    """
     nome_lower = nome_original.lower()
     mapeamento = {
         "Alerta máximo (emergência real)": ["siren", "fire alarm", "smoke detector", "synthesizer"],
@@ -87,66 +93,78 @@ def simplificar_categoria(nome_original):
     return nome_original
 
 def tarefa_enviar_mensagem(url, payload):
+    """Executa a requisição HTTP POST isolada para evitar bloqueio da thread principal de áudio."""
     try:
         resposta = requests.post(url, json=payload, timeout=5)
         if resposta.status_code == 200:
-            print("\n📱 (Mensagem entregue no Telegram!)")
+            print("\n📱 (Notificação push enviada via Telegram com sucesso!)")
     except Exception:
-        pass # Silencia erros de internet para não poluir o terminal
+        # Exceções de rede são silenciadas intencionalmente para não poluir o log de processamento
+        pass 
 
 def enviar_telegram(cor, mensagem):
+    """
+    Gerencia o envio de notificações assíncronas validando as regras de Rate Limiting.
+    Instancia uma nova Thread para garantir execução não-bloqueante (Non-blocking I/O).
+    """
     agora = time.time()
     if (agora - ultimo_envio_telegram[cor]) >= COOLDOWN_TELEGRAM[cor]:
         ultimo_envio_telegram[cor] = agora 
         url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
         payload = { "chat_id": TELEGRAM_CHAT_ID, "text": mensagem }
+        
         thread_telegram = threading.Thread(target=tarefa_enviar_mensagem, args=(url, payload))
         thread_telegram.start()
 
 def gravar_e_analisar_audio():
-    global contagem_deteccao # Permite modificar a prova dos nove
+    """
+    Função core do sistema. Realiza a captura do buffer de áudio, submete ao 
+    modelo YAMNet para extração de inferências e aplica lógica de debounce.
+    """
+    global contagem_deteccao 
     
-    print(f"\n🎤 Escutando o ambiente...")
+    print(f"\n🎤 Capturando buffer de áudio ({DURACAO_SEGUNDOS}s)...")
     gravacao = sd.rec(int(DURACAO_SEGUNDOS * TAXA_AMOSTRAGEM), samplerate=TAXA_AMOSTRAGEM, channels=1, dtype='float32')
     sd.wait()
     
+    # Flatten e processamento da matriz de áudio via Tensor
     audio_1d = np.reshape(gravacao, -1)
     pontuacoes, _, _ = modelo_yamnet(audio_1d)
     probabilidades_medias = np.mean(pontuacoes, axis=0)
 
     agora = time.time()
     
-    # Flags para saber se o som apareceu NESTE bloco de 1.5s
+    # Flags de detecção referentes ao frame atual de processamento
     detectou_neste_turno = { "azul": False, "vermelha": False, "amarela": False, "verde": False }
     
     for indice in range(len(classes_de_som)):
         nome_original = classes_de_som[indice].lower()
         prob_pct = probabilidades_medias[indice] * 100
         
-        # AZUL (Choro) - Threshold: 25%
+        # Categoria Azul (Choro infantil) - Confidence Threshold: 25.0%
         if prob_pct >= 25.0 and any(t in nome_original for t in ["crying", "sobbing", "baby cry", "whimper"]):
             detectou_neste_turno["azul"] = True
                 
-        # VERMELHO (Emergência) - Threshold: 12%
+        # Categoria Vermelha (Emergência) - Confidence Threshold: 12.0%
         if prob_pct >= 12.0 and any(t in nome_original for t in ["siren", "civil defense", "fire alarm", "smoke detector"]):
             detectou_neste_turno["vermelha"] = True
                 
-        # AMARELO (Atenção Casa) - Threshold rigoroso de 25%! 
+        # Categoria Amarela (Atenção Residencial) - Confidence Threshold: 25.0%
         if prob_pct >= 25.0 and any(t in nome_original for t in ["doorbell", "ding-dong", "knock", "door", "microwave"]):
             detectou_neste_turno["amarela"] = True
                 
-        # VERDE (Celular/Alarmes) - Threshold: 10%
+        # Categoria Verde (Alarmes Cotidianos) - Confidence Threshold: 10.0%
         if prob_pct >= 10.0 and any(t in nome_original for t in ["telephone", "ringtone", "dial tone", "alarm clock"]):
             detectou_neste_turno["verde"] = True
 
-    # === APLICANDO A PROVA DOS NOVE ===
+    # ★ ・ ・ ・ ・ ・ ★ APLICAÇÃO DO FILTRO DE DEBOUNCING ★ ・ ・ ・ ・ ・ ★ 
     for cor in detectou_neste_turno:
         if detectou_neste_turno[cor]:
-            contagem_deteccao[cor] += 1 # O som continuou, soma 1!
+            contagem_deteccao[cor] += 1 # Incrementa validação consecutiva
         else:
-            contagem_deteccao[cor] = 0  # O som parou, zera a contagem!
+            contagem_deteccao[cor] = 0  # Reseta o contador se a inferência falhar no frame
 
-        # Se o som atingiu o alvo de confirmação, disparamos a luz e o Telegram
+        # Validação do evento sonoro baseada nos limiares de confirmação
         if contagem_deteccao[cor] >= ALVOS_CONFIRMACAO[cor]:
             if cor == "azul":
                 tempos_luzes["azul"] = agora + DURACAO_SEGUNDOS
@@ -161,35 +179,35 @@ def gravar_e_analisar_audio():
                 tempos_luzes["verde"] = agora + 10.0
                 enviar_telegram("verde", "🟩 AVISO: O telefone ou um alarme está tocando!")
             
-            # Zera a contagem após o disparo para recomeçar o ciclo de confirmação
+            # Reset do estado após o disparo bem-sucedido
             contagem_deteccao[cor] = 0
 
-    # --- EXIBIÇÃO DO STATUS DAS LUZES NO TERMINAL ---
+    # ★ ・ ・ ・ ・ ・ ★ RENDERIZAÇÃO DO STATUS (SIMULAÇÃO HARDWARE) ★ ・ ・ ・ ・ ・ ★
     luzes_on = []
     tempo_atual = time.time()
     
     if tempo_atual <= tempos_luzes["azul"]:
-        luzes_on.append("\033[94m🟦 LUZ AZUL: ON (Choro detectado)\033[0m")
+        luzes_on.append("\033[94m🟦 GPIO: ON | Categoria: AZUL (Choro)\033[0m")
     if tempo_atual <= tempos_luzes["vermelha"]:
         segundos_restantes = int(tempos_luzes["vermelha"] - tempo_atual)
-        luzes_on.append(f"\033[91m🟥 LUZ VERMELHA: ON ({segundos_restantes}s restantes)\033[0m")
+        luzes_on.append(f"\033[91m🟥 GPIO: ON | Categoria: VERMELHA ({segundos_restantes}s restantes)\033[0m")
     if tempo_atual <= tempos_luzes["amarela"]:
         segundos_restantes = int(tempos_luzes["amarela"] - tempo_atual)
-        luzes_on.append(f"\033[93m🟨 LUZ AMARELA: ON ({segundos_restantes}s restantes)\033[0m")
+        luzes_on.append(f"\033[93m🟨 GPIO: ON | Categoria: AMARELA ({segundos_restantes}s restantes)\033[0m")
     if tempo_atual <= tempos_luzes["verde"]:
         segundos_restantes = int(tempos_luzes["verde"] - tempo_atual)
-        luzes_on.append(f"\033[92m🟩 LUZ VERDE: ON ({segundos_restantes}s restantes)\033[0m")
+        luzes_on.append(f"\033[92m🟩 GPIO: ON | Categoria: VERDE ({segundos_restantes}s restantes)\033[0m")
 
     if luzes_on:
         print("\n" + "="*50)
-        print("💡 STATUS DOS LEDs (Simulação):")
+        print("💡 STATUS DOS MÓDULOS DE SAÍDA (Simulação):")
         for luz in luzes_on:
             print(luz)
         print("="*50 + "\n")
 
-    # --- EXIBIÇÃO TOP 5 PADRÃO ---
+    # ★ ・ ・ ・ ・ ・ ★ RELATÓRIO DE INFERÊNCIA DO MODELO ★ ・ ・ ・ ・ ・ ★
     indices_todos = np.argsort(probabilidades_medias)[::-1]
-    print("🎧 Top 5 CATEGORIAS detectadas:")
+    print("🎧 Relatório Analítico (Top 5 Classes):")
     categorias_distintas = {} 
 
     for indice in indices_todos:
@@ -204,10 +222,10 @@ def gravar_e_analisar_audio():
         if len(categorias_distintas) == 5: break
 
 if __name__ == "__main__":
-    print("🟢 SISTEMA INICIADO: LEDs Inteligentes + Filtro de Falsos Positivos Ativado!")
+    print("🟢 SISTEMA INICIALIZADO: Processamento DSP, IA e Threads de IoT ativos.")
     try:
         while True: 
             gravar_e_analisar_audio()
             print("-" * 50) 
     except KeyboardInterrupt:
-        print("\n🛑 Sistema encerrado.")
+        print("\n🛑 Rotina de interrupção acionada. Sistema encerrado de forma segura.")
