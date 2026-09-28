@@ -35,14 +35,14 @@ contagem_deteccao = { "azul": 0, "vermelha": 0, "amarela": 0, "verde": 0 }
 # Limiares de frames consecutivos requeridos para acionar cada categoria
 ALVOS_CONFIRMACAO = {
     "azul": 2,      # Requer 3.0s de áudio contínuo
-    "vermelha": 2,  # Requer 3.0s de áudio contínuo
+    "vermelha": 1,  # Requer 3.0s de áudio contínuo
     "amarela": 1,   # Sons transientes rápidos (ex: knock), validação imediata requerida
     "verde": 1      # Requer 1.5s de áudio contínuo
 }
 
 # ★ ・ ・ ・ ・ ・ ★ Inicialização do modelo YAMNet (Transfer Learning) ★ ・ ・ ・ ・ ・ ★ 
 print("Carregando o modelo de rede neural YAMNet...")
-modelo_yamnet = hub.load('https://tfhub.dev/google/yamnet/1')
+modelo_yamnet = hub.load("https://tfhub.dev/google/yamnet/1")
 
 def carregar_nomes_das_classes():
     """Lê o arquivo CSV mapeado pelo modelo e extrai as 521 classes de áudio suportadas."""
@@ -64,7 +64,7 @@ def simplificar_categoria(nome_original):
     """
     nome_lower = nome_original.lower()
     mapeamento = {
-        "Alerta máximo (emergência real)": ["siren", "fire alarm", "smoke detector", "synthesizer"],
+        "Alerta máximo (emergência real)": ["siren", "civil defense", "fire alarm", "smoke detector", "alarm", "Police car (siren)", "Ambulance (siren)", "Fire engine (siren)","Emergency vehicle", "smoke alarm", "fire alarm"],
         "Alertas de veículos": ["foghorn", "police", "ambulance", "fire engine", "reversing beeps"],
         "Explosões e tiros": ["explosion", "gunshot", "gunfire", "machine gun", "artillery", "fireworks", "firecracker", "burst", "pop", "boom", "cap gun", "fusillade", "eruption"],
         "Alertas do celular / alarmes": ["telephone", "ringtone", "dial tone", "busy signal", "alarm clock", "buzzer"],
@@ -146,7 +146,7 @@ def gravar_e_analisar_audio():
             detectou_neste_turno["azul"] = True
                 
         # Categoria Vermelha (Emergência) - Confidence Threshold: 12.0%
-        if prob_pct >= 12.0 and any(t in nome_original for t in ["siren", "civil defense", "fire alarm", "smoke detector"]):
+        if prob_pct >= 12.0 and any(t in nome_original for t in ["siren", "civil defense", "fire alarm", "smoke detector", "alarm", "Police car (siren)", "Ambulance (siren)", "Fire engine (siren)","Emergency vehicle", "smoke alarm", "fire alarm"]):
             detectou_neste_turno["vermelha"] = True
                 
         # Categoria Amarela (Atenção Residencial) - Confidence Threshold: 25.0%
@@ -154,7 +154,7 @@ def gravar_e_analisar_audio():
             detectou_neste_turno["amarela"] = True
                 
         # Categoria Verde (Alarmes Cotidianos) - Confidence Threshold: 10.0%
-        if prob_pct >= 10.0 and any(t in nome_original for t in ["telephone", "ringtone", "dial tone", "alarm clock"]):
+        if prob_pct >= 10.0 and any(t in nome_original for t in ["telephone", "ringtone" , "dial tone", "busy signal", "alarm clock", "buzzer"]):
             detectou_neste_turno["verde"] = True
 
     # ★ ・ ・ ・ ・ ・ ★ APLICAÇÃO DO FILTRO DE DEBOUNCING ★ ・ ・ ・ ・ ・ ★ 
