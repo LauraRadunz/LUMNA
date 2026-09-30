@@ -37,7 +37,7 @@ def main():
     args = ap.parse_args()
 
     print("Carregando YAMNet...")
-    modelo = hub.load("https://tfhub.dev/google/yamnet/1")
+    modelo = hub.load("https://www.kaggle.com/models/google/yamnet/TensorFlow2/yamnet/1")    
     with open(modelo.class_map_path().numpy(), "r") as f:
         leitor = csv.reader(f)
         next(leitor)

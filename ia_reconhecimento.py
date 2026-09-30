@@ -42,7 +42,8 @@ ALVOS_CONFIRMACAO = {
 
 # ★ ・ ・ ・ ・ ・ ★ Inicialização do modelo YAMNet (Transfer Learning) ★ ・ ・ ・ ・ ・ ★ 
 print("Carregando o modelo de rede neural YAMNet...")
-modelo_yamnet = hub.load("https://tfhub.dev/google/yamnet/1")
+modelo_yamnet = hub.load("https://www.kaggle.com/models/google/yamnet/TensorFlow2/yamnet/1")    
+
 
 def carregar_nomes_das_classes():
     """Lê o arquivo CSV mapeado pelo modelo e extrai as 521 classes de áudio suportadas."""

@@ -2,7 +2,7 @@
 name = "tcc-acessibilidade-auditiva"
 version = "0.1.0"
 description = "Reconhecimento de sons com YAMNet para acessibilidade auditiva, rodando em Raspberry Pi"
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.12,<3.14"
 dependencies = [
     "tensorflow>=2.20,<3",      # roda o modelo YAMNet
     "tensorflow-hub>=0.16",     # hub.load(...) baixa o YAMNet
