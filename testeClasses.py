@@ -3,10 +3,11 @@ Teste simples do YAMNet: imprime as classes originais e a porcentagem.
 Sem categorias, sem limiares, sem Telegram.
 
 Uso:
- python teste_classes.py                 -> escuta o microfone em loop (Ctrl+C para parar)
-  python teste_classes.py audio.wav       -> analisa um arquivo, bloco a bloco
-  python teste_classes.py --top 20        -> mostra 20 classes em vez de 10
+python teste_classes.py                 -> escuta o microfone em loop (Ctrl+C para parar)
+python teste_classes.py audio.wav       -> analisa um arquivo, bloco a bloco
+python teste_classes.py --top 20        -> mostra 20 classes em vez de 10
 """
+
 import argparse
 import csv
 import math

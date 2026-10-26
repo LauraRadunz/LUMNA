@@ -65,18 +65,18 @@ def simplificar_categoria(nome_original):
     """
     nome_lower = nome_original.lower()
     mapeamento = {
-        "Alerta máximo (emergência real)": ["siren", "civil defense", "fire alarm", "smoke detector", "alarm", "Police car (siren)", "Ambulance (siren)", "Fire engine (siren)","Emergency vehicle", "smoke alarm", "fire alarm"],
+        "Alerta máximo (emergência real)": ["siren", "civil defense", "fire alarm", "smoke detector", "Police car (siren)", "Ambulance (siren)", "Fire engine (siren)","Emergency vehicle", "smoke alarm", "fire alarm"],
         "Alertas de veículos": ["foghorn", "police", "ambulance", "fire engine", "reversing beeps"],
         "Explosões e tiros": ["explosion", "gunshot", "gunfire", "machine gun", "artillery", "fireworks", "firecracker", "burst", "pop", "boom", "cap gun", "fusillade", "eruption"],
-        "Alertas do celular / alarmes": ["telephone", "ringtone", "dial tone", "busy signal", "alarm clock", "buzzer"],
+        "Alertas do celular / alarmes": ["telephone", "ringtone", "buzzer", "Telephone bell ringing"],
         "Alertas de trânsito": ["horn", "car alarm", "train whistle", "toot"],
         "Animais": ["animal", "pet", "livestock", "dog", "cat", "horse", "cow", "pig", "bird", "sheep", "goat", "fowl", "chicken", "turkey", "duck", "goose", "pigeon", "crow", "owl", "mouse", "rodent", "insect", "cricket", "mosquito", "fly", "bee", "frog", "snake", "whale", "bark", "yip", "howl", "bow-wow", "purr", "meow", "hiss", "caterwaul", "neigh", "moo", "oink", "bleat", "cluck", "gobble", "quack", "honk", "roar", "chirp", "tweet", "squawk", "coo", "caw", "hoot", "croak", "rattle"],
         "Choro": ["cry", "crying", "sobbing", "whimper"],
-        "Gritos": ["shout", "bellow", "whoop", "yell", "screaming"],
+        "Gritos": ["Baby cry", "infant cry", "Crying", "sobbing"],
         "Risadas": ["laugh", "laughter", "giggle", "snicker", "chuckle"],
         "Gemidos e murmúrios": ["wail", "moan", "sigh", "groan", "grunt"],
         "Sons do corpo / Fisiológicos": ["breathing", "wheeze", "snoring", "gasp", "pant", "snort", "cough", "throat clearing", "sneeze", "sniff", "chewing", "biting", "gargling", "stomach rumble", "burping", "eructation", "hiccup", "fart", "heart"],
-        "Atenção casa": ["doorbell", "ding-dong", "knock", "tap", "door", "slam", "squeak", "microwave"],
+        "Atenção casa": ["doorbell", "ding-dong", "knock", "door"],
         "Sons comuns da casa": ["blender", "sink", "bathtub", "hair dryer", "toothbrush", "vacuum", "dishes", "pots", "cutlery", "chopping", "frying", "cupboard", "drawer", "keys", "coin", "scissors", "shaver", "typing", "keyboard", "writing", "clock", "sewing machine", "fan", "air conditioning", "zipper", "step", "walk", "shuffle"],
         "Conversação e multidões": ["speech", "conversation", "narration", "monologue", "babbling", "whispering", "crowd", "applause", "chatter", "hubbub", "cheering"],
         "Música e Instrumentos": ["music", "singing", "choir", "instrument", "guitar", "piano", "drum", "violin", "flute", "jazz", "rock", "pop", "techno", "song", "percussion", "wood block", "tambourine", "gong", "bell", "chime", "accordion", "banjo", "ukulele", "brass", "orchestra", "bass", "cymbal", "hi-hat", "marimba", "xylophone", "harp", "harmonica", "beatboxing", "melody", "vocal"],
@@ -147,15 +147,15 @@ def gravar_e_analisar_audio():
             detectou_neste_turno["azul"] = True
                 
         # Categoria Vermelha (Emergência) - Confidence Threshold: 12.0%
-        if prob_pct >= 12.0 and any(t in nome_original for t in ["siren", "civil defense", "fire alarm", "smoke detector", "alarm", "Police car (siren)", "Ambulance (siren)", "Fire engine (siren)","Emergency vehicle", "smoke alarm", "fire alarm"]):
+        if prob_pct >= 12.0 and any(t in nome_original for t in ["siren", "civil defense", "fire alarm", "smoke detector", "Police car (siren)", "Ambulance (siren)", "Fire engine (siren)","Emergency vehicle", "smoke alarm", "fire alarm"]):
             detectou_neste_turno["vermelha"] = True
                 
         # Categoria Amarela (Atenção Residencial) - Confidence Threshold: 25.0%
-        if prob_pct >= 25.0 and any(t in nome_original for t in ["doorbell", "ding-dong", "knock", "door", "microwave"]):
+        if prob_pct >= 25.0 and any(t in nome_original for t in ["doorbell", "ding-dong", "knock", "door"]):
             detectou_neste_turno["amarela"] = True
                 
         # Categoria Verde (Alarmes Cotidianos) - Confidence Threshold: 10.0%
-        if prob_pct >= 10.0 and any(t in nome_original for t in ["telephone", "ringtone" , "dial tone", "busy signal", "alarm clock", "buzzer"]):
+        if prob_pct >= 10.0 and any(t in nome_original for t in ["telephone", "ringtone", "buzzer", "Telephone bell ringing"]):
             detectou_neste_turno["verde"] = True
 
     # ★ ・ ・ ・ ・ ・ ★ APLICAÇÃO DO FILTRO DE DEBOUNCING ★ ・ ・ ・ ・ ・ ★ 
