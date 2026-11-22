@@ -946,7 +946,7 @@ REGRAS = [
 
     {
 
-        "cor": "verde", "rotulo": "Celular/alarmes", "limiar": 10.0,
+        "cor": "verde", "rotulo": "Celular/alarmes", "limiar": 6.5,
 
         "palavras": ["telephone", "ringtone", "telephone bell ringing"],
 
@@ -980,7 +980,7 @@ REGRAS = [
 MONITORAMENTO_RELATORIO = {
     "limiar": 1.0,
     "palavras": [
-        
+        "telephone", "ringtone", "telephone bell ringing",
     ],
 }
 
