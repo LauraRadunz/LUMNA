@@ -434,13 +434,14 @@ def avisar_estado_dos_leds(desligados, bloco):
 # ---------------------------------------------------------------------------
 
 def capturar_audio():
-
-    gravacao = sd.rec(int(DURACAO_SEGUNDOS * TAXA_AMOSTRAGEM),
-
-                      samplerate=TAXA_AMOSTRAGEM, channels=1, dtype="float32")
-
+    gravacao = sd.rec(
+        int(DURACAO_SEGUNDOS * TAXA_AMOSTRAGEM),
+        samplerate=TAXA_AMOSTRAGEM,
+        channels=1,
+        dtype="float32",
+        device=1
+    )
     sd.wait()
-
     return np.reshape(gravacao, -1)
 
 def detectar_sons(probabilidades, nomes, mapa):
@@ -980,7 +981,7 @@ REGRAS = [
 MONITORAMENTO_RELATORIO = {
     "limiar": 1.0,
     "palavras": [
-        "telephone", "ringtone", "telephone bell ringing",
+        "crying", "sobbing", "baby cry", "whimper", "whimper (dog)",
     ],
 }
 
