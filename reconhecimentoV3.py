@@ -981,7 +981,7 @@ REGRAS = [
 MONITORAMENTO_RELATORIO = {
     "limiar": 1.0,
     "palavras": [
-        "crying", "sobbing", "baby cry", "whimper", "whimper (dog)",
+        "siren", "civil defense", "fire alarm", "smoke detector", "police car (siren)", "ambulance (siren)", "fire engine (siren)", "emergency vehicle", "smoke alarm",
     ],
 }
 
