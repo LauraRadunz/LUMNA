@@ -76,10 +76,10 @@ Os detalhes de cada etapa estão no artigo e na pasta [`testes/`](testes).
 
 ## Autoras
 
-- [NOME DA AUTORA 1] – [link ou e-mail, opcional]
-- [NOME DA AUTORA 2] – [link ou e-mail, opcional]
+- Laura Radünz Pedro – lauraradunzpedro@gmail.com
+- Emanuella Bedim Zaniolo – zaniolo.emanuella@gmail.com
 
-Orientação: [NOME DO(A) ORIENTADOR(A)]
+Orientação: Thiago Berticelli Ló e Roberta Vanessa Rojo Parcianello 
 
 ## Licença
 
