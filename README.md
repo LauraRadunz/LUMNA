@@ -7,7 +7,7 @@
 
 ---
 
-O LUMNA é o nosso Trabalho de Conclusão de Curso no **[NOME DO CURSO] do IFPR – Campus Cascavel (2026)**.
+O LUMNA é o nosso Trabalho de Conclusão de Curso de **Técnico em Informática do IFPR – Campus Cascavel (2026)**.
 
 A ideia surgiu de uma pergunta simples: como uma pessoa surda ou com perda auditiva fica sabendo que a campainha tocou, que o bebê começou a chorar ou que o alarme de incêndio disparou, sem depender de outra pessoa e sem mandar o áudio da própria casa para a nuvem?
 
