@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "Se você usar este trabalho, cite-o assim. / If you use this work, please cite it as below."
+title: "LUMNA: Sistema Integrado de Reconhecimento e Alerta Visual de Sons Domésticos para Pessoas com Deficiência Auditiva utilizando Inteligência Artificial e IoT"
+abstract: "Sistema de baixo custo que reconhece sons domésticos com a rede YAMNet executada localmente em um Raspberry Pi e avisa pessoas surdas ou com deficiência auditiva por fitas de LED controladas por ESP32 e pelo Telegram. / Low-cost system that recognizes household sounds with the YAMNet network running locally on a Raspberry Pi and alerts deaf and hard-of-hearing people through ESP32-controlled LED strips and Telegram."
+type: software
+authors:
+  - given-names: "Laura"
+    family-names: "Radünz Pedro"
+    email: "lauraradunzpedro@gmail.com"
+    affiliation: "Instituto Federal do Paraná (IFPR), Campus Cascavel"
+  - given-names: "Emanuella"
+    family-names: "Bedim Zaniolo"
+    email: "zaniolo.emanuella@gmail.com"
+    affiliation: "Instituto Federal do Paraná (IFPR), Campus Cascavel"
+contact:
+  - given-names: "Laura"
+    family-names: "Radünz Pedro"
+    email: "lauraradunzpedro@gmail.com"
+    affiliation: "Instituto Federal do Paraná (IFPR), Campus Cascavel"
+  - given-names: "Emanuella"
+    family-names: "Bedim Zaniolo"
+    email: "zaniolo.emanuella@gmail.com"
+    affiliation: "Instituto Federal do Paraná (IFPR), Campus Cascavel"
+  - given-names: "Thiago"
+    family-names: "Berticelli Ló"
+    affiliation: "Instituto Federal do Paraná (IFPR), Campus Cascavel (orientador / advisor)"
+  - given-names: "Roberta Vanessa"
+    family-names: "Rojo Parcianello"
+    affiliation: "Instituto Federal do Paraná (IFPR), Campus Cascavel (coorientadora / co-advisor)"
+repository-code: "https://github.com/LauraRadunz/LUMNA"
+license: MIT
+keywords:
+  - assistive technology
+  - tecnologia assistiva
+  - deaf and hard of hearing
+  - sound recognition
+  - YAMNet
+  - Raspberry Pi
+  - ESP32
+  - IoT

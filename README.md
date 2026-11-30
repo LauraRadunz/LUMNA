@@ -4,8 +4,11 @@
 
 <h1 align="center">LUMNA</h1>
 <p align="center">Autonomia auditiva e acessibilidade acústica</p>
+<p align="center"><em>Visual sound alert system for deaf and hard-of-hearing people</em></p>
 
 ---
+
+> **English summary:** LUMNA is a low-cost assistive system developed as our final project for the Technical Course in Computer Science at IFPR (Brazil). It recognizes household sounds such as a baby crying, the doorbell or a fire alarm with the pre-trained YAMNet network running **on-device** on a Raspberry Pi, and alerts the user through color-coded LED strips controlled by ESP32 modules and through Telegram messages. No audio is recorded or sent outside the home. The documentation is in Portuguese.
 
 O LUMNA é o nosso Trabalho de Conclusão de Curso de **Técnico em Informática do IFPR – Campus Cascavel (2026)**.
 
@@ -47,7 +50,7 @@ Pelo celular, a pessoa liga e desliga cada categoria, escolhe as cores, define q
 |---|---|
 | [`sistema/`](sistema) | Versão final: o programa do Raspberry Pi, o site de configuração e o firmware do ESP32. Tem um guia de instalação próprio. |
 | [`testes/`](testes) | O código que usamos para calibrar o sistema e os relatórios gerados por ele nas séries de teste R e T. |
-| [`docs/`](docs) | Imagens e a lista dos sons usados nos testes. |
+| [`docs/`](docs) | Imagens, a lista dos sons usados nos testes e os [apêndices do artigo](docs/apendices). |
 | [`artigo/`](artigo) | O artigo do TCC. |
 
 ## Rodando
@@ -79,7 +82,19 @@ Os detalhes de cada etapa estão no artigo e na pasta [`testes/`](testes).
 - Laura Radünz Pedro – lauraradunzpedro@gmail.com
 - Emanuella Bedim Zaniolo – zaniolo.emanuella@gmail.com
 
-Orientação: 
+Orientação: Prof. Thiago Berticelli Ló  
+Coorientação: Profa. Roberta Vanessa Rojo Parcianello
+
+## Como citar
+
+Se usar este trabalho, cite o artigo. Os dados para citação estão em [`CITATION.cff`](CITATION.cff), e o GitHub mostra o botão **"Cite this repository"** no menu ao lado.
+
+*If you use this work, please cite it. Citation data is in [`CITATION.cff`](CITATION.cff).*
 
 ## Licença
 
+Copyright © 2026 Laura Radünz Pedro e Emanuella Bedim Zaniolo.
+
+Este projeto está sob a licença MIT: qualquer pessoa pode usar, copiar e modificar o código, desde que mantenha o aviso de copyright com o nome das autoras. Veja o arquivo [`LICENSE`](LICENSE).
+
+*This project is licensed under the MIT License. See [`LICENSE`](LICENSE).*

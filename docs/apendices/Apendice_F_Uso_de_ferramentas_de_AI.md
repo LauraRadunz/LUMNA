@@ -22,7 +22,7 @@ O Claude também foi usado na construção da interface web de configuração, a
 
 ## F.3 Nas figuras, nos números e no repositório
 
-O Claude automatizou o cálculo das medianas apresentadas na Seção 5.1 do artigo, a partir dos valores registrados pelo sistema, desenhou a Figuras 7 a partir do conteúdo definido pelas autoras e ajudou a organizar os arquivos do projeto para o repositório público no GitHub, formato com o qual as autoras não tinham experiência.
+O Claude automatizou o cálculo das medianas apresentadas na Seção 5.1 do artigo, a partir dos valores registrados pelo sistema, desenhou a Figura 7 a partir do conteúdo definido pelas autoras e ajudou a organizar os arquivos do projeto para o repositório público no GitHub, formato com o qual as autoras não tinham experiência.
 
 ## F.4 Autoria
 
