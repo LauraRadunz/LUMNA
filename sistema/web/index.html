@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMNA · Configurações</title>
+<link rel="icon" href="/logo.png">
+<style>
+  :root {
+    --azul-escuro: #0E4C8A;
+    --azul: #2B7BC4;
+    --azul-claro: #E8F2FB;
+    --laranja: #F2921D;
+    --texto: #1B2733;
+    --texto-2: #4F5E6D;
+    --borda: #DCE4EC;
+    --fundo: #F4F7FA;
+    --card: #FFFFFF;
+    --ok: #1E8E4E;
+    --erro: #C62828;
+    --raio: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  }
+  .conteudo { max-width: 780px; margin: 0 auto; padding: 0 16px 48px; }
+
+  header.topo {
+    background: linear-gradient(180deg, #fff 0%, #fff 70%, var(--fundo) 100%);
+    border-bottom: 1px solid var(--borda);
+  }
+  .topo .conteudo { display: flex; align-items: center; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+  .topo img { width: 64px; height: 64px; border-radius: 14px; }
+  .topo h1 { margin: 0; font-size: 26px; letter-spacing: .14em; color: var(--azul-escuro); }
+  .topo p { margin: 0; font-size: 13px; color: var(--azul); text-transform: uppercase; letter-spacing: .04em; }
+  .topo .status { margin-left: auto; }
+
+  .pilula {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; background: #EEF1F4; color: var(--texto-2); white-space: nowrap;
+  }
+  .pilula::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .pilula.ok { background: #E3F4EA; color: var(--ok); }
+  .pilula.aguarde { background: #FFF3E0; color: #B76100; }
+  .pilula.erro { background: #FDECEA; color: var(--erro); }
+
+  nav.atalhos { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 4px; }
+  nav.atalhos a {
+    flex: none; text-decoration: none; color: var(--azul-escuro); background: var(--card);
+    border: 1px solid var(--borda); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600;
+  }
+
+  section.card {
+    background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio);
+    padding: 20px; margin-top: 18px;
+  }
+  section.card > h2 { margin: 0 0 4px; font-size: 20px; color: var(--azul-escuro); }
+  section.card > .sub { margin: 0 0 16px; color: var(--texto-2); font-size: 15px; }
+
+  /* Agora */
+  .agora-alertas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip-alerta {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px;
+    font-weight: 700; color: #fff; line-height: 1.25;
+    animation: pulsar 1.6s ease-in-out infinite;
+  }
+  @keyframes pulsar { 50% { filter: brightness(1.15); transform: scale(1.02); } }
+  @media (prefers-reduced-motion: reduce) { .chip-alerta { animation: none; } }
+  .chip-alerta .icone-chip { font-size: 24px; }
+  .chip-alerta small { display: block; font-weight: 500; font-size: 13px; opacity: .9; }
+  .vazio { color: var(--texto-2); }
+  .linha-info { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 14px; color: var(--texto-2); }
+  .linha-info b { color: var(--texto); }
+  details { margin-top: 12px; font-size: 14px; color: var(--texto-2); }
+  summary { cursor: pointer; color: var(--azul); font-weight: 600; }
+
+  /* Modo da luz */
+  .modo-luz { background: var(--fundo); border-radius: 14px; padding: 14px; margin-bottom: 6px; }
+  .opcoes-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .opcao-modo {
+    display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: #fff;
+    border: 2px solid var(--borda); cursor: pointer;
+  }
+  .opcao-modo:has(input:checked) { border-color: var(--azul-escuro); box-shadow: 0 0 0 2px var(--azul-claro); }
+  .opcao-modo input { position: absolute; opacity: 0; }
+  .opcao-modo:has(input:focus-visible) { outline: 3px solid var(--laranja); outline-offset: 2px; }
+  .txt-modo { display: grid; font-size: 14px; color: var(--texto-2); }
+  .txt-modo b { font-size: 16px; color: var(--texto); }
+  .txt-modo b::before { content: "○ "; color: var(--azul); }
+  .opcao-modo:has(input:checked) .txt-modo b::before { content: "● "; }
+  .fita-exemplo { display: flex; gap: 3px; height: 16px; }
+  .fita-exemplo i { flex: 1; border-radius: 3px; }
+  @media (max-width: 560px) { .opcoes-modo { grid-template-columns: 1fr; } }
+
+  /* Categorias */
+  .categoria {
+    border: 1px solid var(--borda); border-radius: 14px; padding: 16px; margin-top: 12px;
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px;
+  }
+  .categoria.desativada .corpo-cat { opacity: .45; pointer-events: none; }
+  .categoria.desativada .titulo-cat { opacity: .6; }
+  .titulo-cat { display: flex; align-items: center; gap: 10px; }
+  .titulo-cat .icone { font-size: 26px; }
+  .titulo-cat h3 { margin: 0; font-size: 18px; }
+  .titulo-cat .aceso {
+    font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; display: none;
+  }
+  .categoria.acesa .titulo-cat .aceso { display: inline-block; }
+  .desc-cat { grid-column: 1 / -1; margin: 2px 0 0; color: var(--texto-2); font-size: 14px; }
+  .corpo-cat { grid-column: 1 / -1; margin-top: 12px; display: grid; gap: 14px; }
+  .rotulo { font-size: 13px; font-weight: 700; color: var(--texto-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+
+  .cores { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .amostra {
+    width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; cursor: pointer; padding: 0;
+    box-shadow: 0 0 0 1px var(--borda);
+  }
+  .amostra.sel { box-shadow: 0 0 0 3px var(--azul-escuro); }
+  .seletor-cor {
+    position: relative; width: 52px; height: 36px; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--borda); cursor: pointer;
+  }
+  .seletor-cor input { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); border: 0; cursor: pointer; }
+  .seletor-cor-txt { font-size: 13px; color: var(--texto-2); }
+  .aviso-cor { font-size: 13px; color: #B76100; margin-top: 6px; }
+
+  .acoes-cat { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  select, input[type=text], input[type=password] {
+    font: inherit; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 10px; background: #fff; color: var(--texto);
+    min-height: 44px;
+  }
+  input[type=text], input[type=password] { width: 100%; }
+
+  button {
+    font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--azul); background: #fff; color: var(--azul-escuro);
+  }
+  button.principal { background: var(--azul-escuro); border-color: var(--azul-escuro); color: #fff; }
+  button.link { border: 0; background: none; color: var(--azul); padding: 0 4px; text-decoration: underline; }
+  button.perigo { border-color: #E2B4B4; color: var(--erro); }
+  button:disabled { opacity: .5; cursor: wait; }
+  button:focus-visible, select:focus-visible, input:focus-visible, .amostra:focus-visible, a:focus-visible {
+    outline: 3px solid var(--laranja); outline-offset: 2px;
+  }
+
+  /* Interruptor */
+  .interruptor { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--texto-2); }
+  .interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .interruptor .trilho { width: 52px; height: 30px; border-radius: 999px; background: #C5CED8; position: relative; transition: .2s; flex: none; }
+  .interruptor .trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .interruptor input:checked + .trilho { background: var(--ok); }
+  .interruptor input:checked + .trilho::after { left: 25px; }
+  .interruptor input:focus-visible + .trilho { outline: 3px solid var(--laranja); outline-offset: 2px; }
+
+  /* Telegram */
+  ol.passos { list-style: none; padding: 0; margin: 0; counter-reset: passo; }
+  ol.passos > li { position: relative; padding: 0 0 22px 52px; counter-increment: passo; }
+  ol.passos > li::before {
+    content: counter(passo); position: absolute; left: 0; top: -2px; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--azul-claro); color: var(--azul-escuro); font-weight: 800; display: grid; place-items: center;
+  }
+  ol.passos > li.feito::before { content: "✓"; background: var(--ok); color: #fff; }
+  ol.passos > li:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 38px; bottom: 4px; width: 2px; background: var(--borda); }
+  ol.passos h3 { margin: 4px 0 6px; font-size: 17px; }
+  ol.passos p, ol.passos ul { margin: 0 0 8px; color: var(--texto-2); font-size: 15px; }
+  ol.passos ul { padding-left: 20px; }
+  code { background: var(--azul-claro); color: var(--azul-escuro); padding: 1px 6px; border-radius: 6px; font-size: 14px; }
+  .linha-form { display: flex; gap: 10px; margin-top: 8px; }
+  .linha-form input { flex: 1; }
+  .estado-tg { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
+  .estado-tg.ok { color: var(--ok); }
+  a { color: var(--azul); }
+  .caixa-dica { background: var(--azul-claro); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--azul-escuro); margin-top: 8px; }
+
+  .medidor { height: 14px; background: #E6ECF2; border-radius: 999px; overflow: hidden; max-width: 520px; }
+  .medidor div { height: 100%; width: 0; background: linear-gradient(90deg, var(--ok), #F2C21D 70%, var(--laranja)); transition: width .4s; }
+
+  /* Histórico */
+  ul.historico { list-style: none; margin: 0; padding: 0; }
+  ul.historico li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borda); }
+  ul.historico li:last-child { border-bottom: 0; }
+  .bolinha { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .hist-tempo { margin-left: auto; font-size: 13px; color: var(--texto-2); text-align: right; }
+
+  footer { margin-top: 28px; text-align: center; font-size: 14px; color: var(--texto-2); }
+  footer strong { color: var(--azul-escuro); }
+
+  #aviso {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(150%); max-width: calc(100% - 32px);
+    background: var(--texto); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600;
+    transition: transform .25s, visibility .25s; visibility: hidden; z-index: 10; box-shadow: 0 6px 24px rgba(0,0,0,.25);
+  }
+  #aviso.mostrar { transform: translateX(-50%) translateY(0); visibility: visible; }
+  #aviso.erro { background: var(--erro); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @media (max-width: 560px) {
+    .topo h1 { font-size: 22px; }
+    .topo p { display: none; }
+    .linha-form { flex-direction: column; }
+    section.card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="conteudo">
+    <img src="/logo.png" alt="">
+    <div>
+      <h1>LUMNA</h1>
+      <p>Autonomia auditiva e acessibilidade acústica</p>
+    </div>
+    <div class="status"><span id="status-sistema" class="pilula aguarde">Conectando…</span></div>
+  </div>
+</header>
+
+<main class="conteudo">
+  <nav class="atalhos" aria-label="Seções">
+    <a href="#agora">Agora</a>
+    <a href="#alertas">Alertas e cores</a>
+    <a href="#telegram">Telegram</a>
+    <a href="#microfone">Microfone</a>
+    <a href="#historico">Histórico</a>
+  </nav>
+
+  <!-- AGORA -->
+  <section class="card" id="agora" aria-live="polite">
+    <h2>Agora</h2>
+    <p class="sub">Alertas acesos neste momento.</p>
+    <div id="agora-alertas" class="agora-alertas"><span class="vazio">Carregando…</span></div>
+    <div class="linha-info">
+      <span>Módulos de luz conectados: <b id="info-modulos">–</b></span>
+      <span>Telegram: <b id="info-telegram">–</b></span>
+    </div>
+    <details>
+      <summary>Diagnóstico (o que o sistema está ouvindo)</summary>
+      <div id="diagnostico" style="margin-top:8px"></div>
+    </details>
+  </section>
+
+  <!-- CATEGORIAS -->
+  <section class="card" id="alertas">
+    <h2>Alertas e cores</h2>
+    <p class="sub">Escolha quais sons a LUMNA deve avisar e a cor da luz de cada um. Alerta desligado não acende luz e não envia notificação.</p>
+    <div class="modo-luz">
+      <div class="rotulo">Quando dois ou mais alertas acendem juntos</div>
+      <div class="opcoes-modo" role="radiogroup" aria-label="Como mostrar vários alertas juntos">
+        <label class="opcao-modo">
+          <input type="radio" name="modo-luz" value="revezar">
+          <span class="txt-modo"><b>Revezar</b><span>A fita inteira troca de cor a cada 1 segundo.</span></span>
+          <span class="fita-exemplo revezar" aria-hidden="true"></span>
+        </label>
+        <label class="opcao-modo">
+          <input type="radio" name="modo-luz" value="alternado">
+          <span class="txt-modo"><b>Alternado</b><span>As cores ficam lado a lado na fita, uma em cada LED.</span></span>
+          <span class="fita-exemplo alternado" aria-hidden="true"></span>
+        </label>
+      </div>
+      <button id="btn-testar-modo">💡 Ver na fita como fica</button>
+    </div>
+    <div id="lista-categorias"></div>
+  </section>
+
+  <!-- TELEGRAM -->
+  <section class="card" id="telegram">
+    <h2>Notificações no Telegram</h2>
+    <p class="sub">Receba os alertas no celular mesmo longe das luzes. Faça os passos abaixo uma vez só.</p>
+
+    <ol class="passos">
+      <li id="passo-1">
+        <h3>Crie o seu bot no Telegram</h3>
+        <ul>
+          <li>Instale o <b>Telegram</b> no celular e entre com a sua conta.</li>
+          <li>Na busca, procure <b>@BotFather</b> (o oficial tem um selo azul ✔) e toque em <b>Iniciar</b>.</li>
+          <li>Envie <code>/newbot</code>.</li>
+          <li>Ele pede um <b>nome</b> para o bot. Exemplo: <code>LUMNA Casa</code>.</li>
+          <li>Depois pede um <b>nome de usuário</b>, que precisa terminar em <code>bot</code>. Exemplo: <code>lumna_casa_silva_bot</code>.</li>
+          <li>O BotFather responde com o <b>token</b>, um código parecido com <code>123456789:AAH…</code>. Toque nele para copiar.</li>
+        </ul>
+        <div class="caixa-dica">🔒 O token é como a senha do seu bot. Não envie para ninguém; ele fica guardado só neste aparelho.</div>
+      </li>
+
+      <li id="passo-2">
+        <h3>Cole o token aqui</h3>
+        <form id="token-form" onsubmit="return false">
+          <label class="sr" for="campo-token">Token do bot</label>
+          <div class="linha-form">
+            <input id="campo-token" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token do BotFather">
+            <button class="principal" id="btn-salvar-token">Salvar token</button>
+          </div>
+          <label class="interruptor" style="margin-top:8px"><input type="checkbox" id="mostrar-token"><span class="trilho" style="transform:scale(.8)"></span> Mostrar o que digitei</label>
+        </form>
+        <p class="estado-tg" id="estado-token"></p>
+      </li>
+
+      <li id="passo-3">
+        <h3>Conecte a sua conversa</h3>
+        <p>Abra a conversa com o <b>seu</b> bot<span id="link-bot"></span>, toque em <b>Iniciar</b> (ou envie <code>/start</code>) e depois clique no botão abaixo.</p>
+        <p style="font-size:14px">Quer que a família toda receba? Crie um grupo no Telegram, adicione o bot, envie <code>/start</code> no grupo e clique no botão.</p>
+        <button id="btn-detectar-chat">Encontrar minha conversa</button>
+        <p class="estado-tg" id="estado-chat"></p>
+      </li>
+
+      <li id="passo-4">
+        <h3>Teste</h3>
+        <p>Envie uma mensagem de teste para confirmar que está tudo certo.</p>
+        <div class="acoes-cat">
+          <button id="btn-testar-tg">Enviar mensagem de teste</button>
+          <label class="interruptor"><input type="checkbox" id="tg-ativo"><span class="trilho"></span> Receber notificações</label>
+        </div>
+      </li>
+    </ol>
+    <button class="link perigo" id="btn-remover-token" hidden>Desconectar o Telegram deste aparelho</button>
+  </section>
+
+  <!-- MICROFONE -->
+  <section class="card" id="microfone">
+    <h2>Microfone</h2>
+    <p class="sub">O sistema procura sozinho o microfone USB. Se tiver mais de um, escolha aqui. Com kit de 2 lapelas, os dois microfones são usados: a cada instante vale o que está captando mais som.</p>
+    <p style="margin:0 0 6px;font-size:14px;color:var(--texto-2)">Usando agora: <b id="mic-nome">–</b></p>
+    <div class="medidor" aria-label="Nível do som captado"><div id="mic-nivel"></div></div>
+    <p style="margin:4px 0 14px;font-size:13px;color:var(--texto-2)">Fale ou bata palmas perto do microfone: a barra deve subir.</p>
+    <div class="linha-form" style="max-width:520px">
+      <label class="sr" for="sel-microfone">Microfone</label>
+      <select id="sel-microfone" style="flex:1"></select>
+      <button id="btn-microfone">Usar este</button>
+    </div>
+    <p id="mic-aviso" style="margin:10px 0 0;font-size:14px;color:#B3261E"></p>
+
+    <h3 style="margin:18px 0 4px;font-size:16px">Ganho (volume)</h3>
+    <p class="sub" style="margin-bottom:8px">Se a barra quase não sobe e o sistema não reconhece os sons, aumente o ganho. Se aparecer o aviso de som estourado, diminua.</p>
+    <div class="linha-form" style="max-width:520px">
+      <label class="sr" for="sel-ganho">Ganho</label>
+      <select id="sel-ganho" style="flex:1">
+        <option value="1">1x (normal)</option><option value="2">2x</option>
+        <option value="4">4x</option><option value="8">8x (microfone muito baixo)</option>
+      </select>
+      <button id="btn-ganho">Aplicar</button>
+    </div>
+
+    <h3 style="margin:18px 0 4px;font-size:16px">Ouvir o que o LUMNA está ouvindo</h3>
+    <p class="sub" style="margin-bottom:8px">Toca os últimos ~9 segundos captados, do jeito que chegam ao modelo. Serve para conferir se o microfone está abafado, baixo, chiando ou cortando o som. O áudio fica só na memória do aparelho e não é salvo.</p>
+    <button id="btn-ouvir">▶ Ouvir últimos segundos</button>
+    <audio id="audio-escuta" controls style="display:none;width:100%;margin-top:10px"></audio>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section class="card" id="historico">
+    <h2>Histórico recente</h2>
+    <p class="sub">Últimos alertas desde que o aparelho foi ligado. Nenhum som é salvo.</p>
+    <ul class="historico" id="lista-historico"></ul>
+  </section>
+
+  <!-- SISTEMA -->
+  <section class="card" id="sistema">
+    <h2>Desligar o aparelho</h2>
+    <p class="sub">Use antes de tirar o LUMNA da tomada. Depois de tocar no botão, espere a luz verde da placa do Raspberry parar de piscar (uns 20 segundos) e só então tire da tomada. Para ligar de novo, é só colocar na tomada.</p>
+    <button id="btn-desligar" style="background:#B3261E;border-color:#B3261E;color:#fff">⏻ Desligar o LUMNA</button>
+  </section>
+
+  <footer>
+    <p>🔒 <strong>Privacidade:</strong> todo o reconhecimento de sons acontece aqui, no próprio aparelho.<br>
+    O áudio fica só na memória por poucos segundos: nunca é salvo nem enviado para a internet. Só as mensagens de texto dos alertas vão para o Telegram.</p>
+    <p id="endereco-site"></p>
+  </footer>
+</main>
+
+<div id="aviso" role="status" aria-live="assertive"></div>
+
+<script>
+const CORES_SUGERIDAS = ["#FF0000", "#FF6A00", "#FFB400", "#FFFF00", "#00FF00", "#00E5FF",
+                         "#00B4FF", "#0000FF", "#8000FF", "#FF00FF", "#FF4D88", "#FFFFFF"];
+const DURACOES = [[5,"5 segundos"],[10,"10 segundos"],[15,"15 segundos"],[30,"30 segundos"],[60,"1 minuto"],
+                  [120,"2 minutos"],[180,"3 minutos"],[300,"5 minutos"],[600,"10 minutos"]];
+
+let estado = null;
+let categoriasDesenhadas = false;
+
+// ---------------- utilidades ----------------
+const $ = (s) => document.querySelector(s);
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function textoTempo(s) {
+  if (s < 60) return `${s} s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h} h ${m % 60} min` : `${Math.floor(h / 24)} dia(s)`;
+}
+function nomeDuracao(s) { const d = DURACOES.find(x => x[0] === s); return d ? d[1] : textoTempo(s); }
+function hexParaRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function distancia(a, b) { const x = hexParaRgb(a), y = hexParaRgb(b); return Math.hypot(x[0]-y[0], x[1]-y[1], x[2]-y[2]); }
+function corTexto(h) { const [r,g,b] = hexParaRgb(h); return (r*299 + g*587 + b*114) / 1000 > 170 ? "#1B2733" : "#fff"; }
+
+let temporizadorAviso;
+function aviso(texto, erro = false) {
+  const el = $("#aviso");
+  el.textContent = texto;
+  el.className = "mostrar" + (erro ? " erro" : "");
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => el.className = "", erro ? 7000 : 4000);
+}
+
+async function api(caminho, dados, botao) {
+  if (botao) botao.disabled = true;
+  try {
+    const r = await fetch(caminho, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(dados || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || "Algo deu errado.");
+    if (j.aviso) aviso(j.aviso, true); else if (j.mensagem) aviso(j.mensagem);
+    await atualizar();
+    return j;
+  } catch (e) {
+    aviso(e.message === "Failed to fetch" ? "Sem conexão com o aparelho LUMNA." : e.message, true);
+    throw e;
+  } finally {
+    if (botao) botao.disabled = false;
+  }
+}
+
+// ---------------- categorias ----------------
+function desenharCategorias() {
+  const lista = $("#lista-categorias");
+  lista.innerHTML = estado.categorias.map(c => `
+    <article class="categoria" id="cat-${c.id}" data-id="${c.id}">
+      <div class="titulo-cat">
+        <span class="icone" aria-hidden="true">${c.icone}</span>
+        <h3>${esc(c.nome)}</h3>
+        <span class="aceso">ACESO</span>
+      </div>
+      <label class="interruptor">
+        <input type="checkbox" class="ativa" aria-label="Ativar alerta de ${esc(c.nome)}">
+        <span class="trilho"></span><span class="txt-ativa"></span>
+      </label>
+      <p class="desc-cat">${esc(c.descricao)}</p>
+      <div class="corpo-cat">
+        <div>
+          <div class="rotulo">Cor da luz</div>
+          <div class="cores" role="group" aria-label="Cor da luz de ${esc(c.nome)}">
+            ${CORES_SUGERIDAS.map(h => `<button class="amostra" data-cor="${h}" style="background:${h}" aria-label="Cor ${h}"></button>`).join("")}
+            <label class="seletor-cor" title="Escolher qualquer cor">
+              <input type="color" class="cor-livre" aria-label="Escolher qualquer cor para ${esc(c.nome)}">
+            </label>
+            <span class="seletor-cor-txt">← qualquer cor</span>
+          </div>
+          <div class="aviso-cor" hidden></div>
+        </div>
+        <div class="acoes-cat">
+          <div>
+            <div class="rotulo"><label for="dur-${c.id}">Fica acesa depois do som</label></div>
+            <select id="dur-${c.id}" class="duracao"></select>
+          </div>
+          <button class="testar">💡 Testar no LED</button>
+          <button class="link padrao">Restaurar padrão</button>
+        </div>
+      </div>
+    </article>`).join("");
+
+  lista.querySelectorAll(".categoria").forEach(el => {
+    const id = el.dataset.id;
+    el.querySelector(".ativa").addEventListener("change", e =>
+      api(`/api/categorias/${id}`, { ativa: e.target.checked }).catch(() => {}));
+    el.querySelectorAll(".amostra").forEach(b => b.addEventListener("click", () =>
+      api(`/api/categorias/${id}`, { cor: b.dataset.cor }).catch(() => {})));
+    el.querySelector(".cor-livre").addEventListener("change", e =>
+      api(`/api/categorias/${id}`, { cor: e.target.value.toUpperCase() }).catch(() => {}));
+    el.querySelector(".duracao").addEventListener("change", e =>
+      api(`/api/categorias/${id}`, { duracao_s: Number(e.target.value) }).catch(() => {}));
+    el.querySelector(".testar").addEventListener("click", e =>
+      api(`/api/categorias/${id}/testar`, {}, e.target).catch(() => {}));
+    el.querySelector(".padrao").addEventListener("click", e =>
+      api(`/api/categorias/${id}/padrao`, {}, e.target).catch(() => {}));
+  });
+  categoriasDesenhadas = true;
+}
+
+function atualizarCategorias() {
+  if (!categoriasDesenhadas) desenharCategorias();
+  const ativas = estado.categorias.filter(c => c.ativa);
+  for (const c of estado.categorias) {
+    const el = document.getElementById(`cat-${c.id}`);
+    el.classList.toggle("desativada", !c.ativa);
+    el.classList.toggle("acesa", c.aceso);
+    const chk = el.querySelector(".ativa");
+    if (document.activeElement !== chk) chk.checked = c.ativa;
+    el.querySelector(".txt-ativa").textContent = c.ativa ? "Ligado" : "Desligado";
+    const badge = el.querySelector(".aceso");
+    badge.style.background = c.cor; badge.style.color = corTexto(c.cor);
+    let marcou = false;
+    el.querySelectorAll(".amostra").forEach(b => {
+      const sel = b.dataset.cor === c.cor; b.classList.toggle("sel", sel); if (sel) marcou = true;
+      b.setAttribute("aria-pressed", sel);
+    });
+    const livre = el.querySelector(".cor-livre");
+    if (document.activeElement !== livre) livre.value = c.cor.toLowerCase();
+    el.querySelector(".seletor-cor").style.boxShadow = marcou ? "" : "0 0 0 3px var(--azul-escuro)";
+    const sel = el.querySelector(".duracao");
+    if (document.activeElement !== sel) {
+      const opcoes = DURACOES.some(d => d[0] === c.duracao_s) ? DURACOES : [...DURACOES, [c.duracao_s, textoTempo(c.duracao_s)]].sort((a,b) => a[0]-b[0]);
+      sel.innerHTML = opcoes.map(([v, t]) =>
+        `<option value="${v}" ${v === c.duracao_s ? "selected" : ""}>${t}${v === c.duracao_padrao ? " (padrão)" : ""}</option>`).join("");
+    }
+    // aviso de cor parecida com outro alerta ativo
+    const parecida = c.ativa && ativas.find(o => o.id !== c.id && distancia(o.cor, c.cor) < 90);
+    const av = el.querySelector(".aviso-cor");
+    av.hidden = !parecida;
+    if (parecida) av.textContent = `⚠️ Esta cor está muito parecida com a de “${parecida.nome}”. Fica difícil saber qual alerta acendeu.`;
+  }
+}
+
+// ---------------- modo da luz ----------------
+let tickModo = 0;
+function desenharFitas() {
+  if (!estado) return;
+  const cores = estado.categorias.filter(c => c.ativa).slice(0, 2).map(c => c.cor);
+  while (cores.length < 2) cores.push(cores.length ? "#0000FF" : "#FFB400");
+  const n = 14;
+  const rev = cores[tickModo % 2];
+  $(".fita-exemplo.revezar").innerHTML = Array.from({length: n}, () => `<i style="background:${rev}"></i>`).join("");
+  $(".fita-exemplo.alternado").innerHTML = Array.from({length: n}, (_, i) => `<i style="background:${cores[i % 2]}"></i>`).join("");
+}
+setInterval(() => { tickModo++; desenharFitas(); }, 1000);
+function atualizarModo() {
+  document.querySelectorAll('input[name="modo-luz"]').forEach(r => {
+    if (document.activeElement !== r) r.checked = r.value === estado.modo_luz;
+  });
+  desenharFitas();
+}
+document.querySelectorAll('input[name="modo-luz"]').forEach(r =>
+  r.addEventListener("change", () => api("/api/modo-luz", { modo: r.value }).catch(() => {})));
+$("#btn-testar-modo").addEventListener("click", e => api("/api/modo-luz/testar", {}, e.target).catch(() => {}));
+
+// ---------------- agora / status ----------------
+function atualizarAgora() {
+  const s = estado.sistema;
+  const pil = $("#status-sistema");
+  const fases = {
+    ouvindo: ["ok", "Ouvindo"], carregando_modelo: ["aguarde", "Carregando IA…"],
+    iniciando: ["aguarde", "Iniciando…"], erro: ["erro", "Atenção"]
+  };
+  const [classe, txt] = fases[s.fase] || ["aguarde", s.fase];
+  pil.className = "pilula " + classe; pil.textContent = txt;
+  pil.title = s.erro || "";
+
+  const acesos = estado.categorias.filter(c => c.aceso);
+  $("#agora-alertas").innerHTML = acesos.length
+    ? acesos.map(c => `<div class="chip-alerta" style="background:${c.cor};color:${corTexto(c.cor)}">
+         <span class="icone-chip" aria-hidden="true">${c.icone}</span>
+         <span>${esc(c.nome)}<small>apaga em ${c.restante_s} s se o som não voltar</small></span></div>`).join("")
+    : s.fase === "erro"
+      ? `<span style="color:var(--erro);font-weight:600">⚠️ ${esc(s.erro)}</span>`
+      : s.fase !== "ouvindo"
+        ? `<span class="vazio">A inteligência artificial está carregando. No Raspberry Pi isso pode levar alguns minutos.</span>`
+        : `<span class="vazio">Nenhum alerta aceso. Tudo tranquilo. ✨</span>`;
+
+  const m = estado.modulos;
+  $("#info-modulos").textContent = m.length ? `${m.length} (${m.map(x => x.nome).join(", ")})` : "nenhum encontrado";
+  const t = estado.telegram;
+  $("#info-telegram").textContent = !t.token_configurado ? "não configurado"
+    : !t.chat_configurado ? "falta conectar a conversa" : t.ativo ? "ativo" : "pausado";
+
+  $("#diagnostico").innerHTML = s.ouvindo_agora && s.ouvindo_agora.length
+    ? `<p style="margin:0 0 4px">Sons mais prováveis no último bloco de 1,5 s (nomes do modelo YAMNet):</p>
+       <ul style="margin:0">${s.ouvindo_agora.map(([n, p]) => `<li>${esc(n)}: ${p}%</li>`).join("")}</ul>
+       <p style="margin:6px 0 0">Blocos analisados: ${s.blocos}. Ligado há ${textoTempo(s.ligado_ha_s)}.${s.tempo_analise_s ? ` Análise de cada bloco: ${s.tempo_analise_s} s.` : ""}${s.blocos_descartados ? ` Blocos pulados por atraso: ${s.blocos_descartados}.` : ""}</p>`
+    : "<p style='margin:0'>Ainda sem dados.</p>";
+  $("#mic-nome").textContent = s.microfone_nome || (s.fase === "ouvindo" ? "microfone padrão" : "aguardando…");
+  $("#mic-nivel").style.width = (s.nivel || 0) + "%";
+  $("#mic-aviso").textContent = s.saturado ? "⚠ Som estourando (saturado): diminua o ganho ou afaste o microfone."
+    : (s.fase === "ouvindo" && s.blocos > 5 && (s.nivel || 0) < 15) ? "⚠ Nível muito baixo: confira se o microfone está ligado e, se precisar, aumente o ganho." : "";
+  if (document.activeElement !== $("#sel-ganho")) $("#sel-ganho").value = String(estado.ganho_mic || 1);
+  $("#endereco-site").textContent = `Endereço deste painel: http://lumna.local:${location.port || 80}  ·  ${s.endereco}`;
+}
+
+// ---------------- telegram ----------------
+function atualizarTelegram() {
+  const t = estado.telegram;
+  $("#passo-1").classList.toggle("feito", t.token_configurado);
+  $("#passo-2").classList.toggle("feito", t.token_configurado);
+  $("#passo-3").classList.toggle("feito", t.chat_configurado);
+  $("#passo-4").classList.toggle("feito", t.chat_configurado && t.ativo);
+
+  const et = $("#estado-token");
+  if (t.token_configurado) {
+    et.className = "estado-tg ok";
+    et.textContent = t.token_por_ambiente
+      ? `✓ Token definido pela variável de ambiente (termina em …${t.token_final}).`
+      : `✓ Token salvo${t.bot_usuario ? ` · bot @${t.bot_usuario}` : ""} (termina em …${t.token_final}). Para trocar, cole um novo token.`;
+  } else { et.className = "estado-tg"; et.textContent = ""; }
+
+  $("#link-bot").innerHTML = t.bot_usuario
+    ? ` (<a href="https://t.me/${encodeURIComponent(t.bot_usuario)}" target="_blank" rel="noopener">abrir @${esc(t.bot_usuario)}</a>)` : "";
+
+  const ec = $("#estado-chat");
+  if (t.chat_configurado) { ec.className = "estado-tg ok"; ec.textContent = `✓ Conectado à conversa “${t.chat_nome || "configurada"}”.`; }
+  else { ec.className = "estado-tg"; ec.textContent = ""; }
+
+  $("#btn-detectar-chat").disabled = !t.token_configurado;
+  $("#btn-testar-tg").disabled = !t.chat_configurado;
+  const ativo = $("#tg-ativo");
+  if (document.activeElement !== ativo) ativo.checked = t.ativo;
+  $("#btn-remover-token").hidden = !t.token_configurado || t.token_por_ambiente;
+}
+
+$("#mostrar-token").addEventListener("change", e => $("#campo-token").type = e.target.checked ? "text" : "password");
+$("#btn-salvar-token").addEventListener("click", async e => {
+  const campo = $("#campo-token");
+  if (!campo.value.trim()) return aviso("Cole o token antes de salvar.", true);
+  try { await api("/api/telegram/token", { token: campo.value.trim() }, e.target); campo.value = ""; } catch {}
+});
+$("#btn-detectar-chat").addEventListener("click", e => api("/api/telegram/detectar-chat", {}, e.target).catch(() => {}));
+$("#btn-testar-tg").addEventListener("click", e => api("/api/telegram/testar", {}, e.target).catch(() => {}));
+$("#tg-ativo").addEventListener("change", e => api("/api/telegram/ativo", { ativo: e.target.checked }).catch(() => {}));
+$("#btn-remover-token").addEventListener("click", e => {
+  if (confirm("Remover o token e a conversa do Telegram deste aparelho?")) api("/api/telegram/remover", {}, e.target).catch(() => {});
+});
+
+// ---------------- microfone ----------------
+async function carregarMicrofones() {
+  try {
+    const r = await fetch("/api/microfones"); const j = await r.json();
+    const atual = estado ? estado.microfone : null;
+    $("#sel-microfone").innerHTML = `<option value="">Automático (procura o microfone USB)</option>` +
+      j.microfones.map(m => `<option value="${m.indice}" ${m.indice === atual ? "selected" : ""}>${esc(m.nome)}</option>`).join("");
+  } catch {}
+}
+$("#btn-microfone").addEventListener("click", e => {
+  const v = $("#sel-microfone").value;
+  api("/api/microfone", { indice: v === "" ? null : Number(v) }, e.target).catch(() => {});
+});
+
+$("#btn-ganho").addEventListener("click", e => {
+  api("/api/microfone/ganho", { ganho: Number($("#sel-ganho").value) }, e.target).catch(() => {});
+});
+$("#btn-ouvir").addEventListener("click", async e => {
+  e.target.disabled = true;
+  try {
+    const r = await fetch("/api/microfone/escuta.wav?t=" + Date.now());
+    if (!r.ok) throw new Error("Ainda não há áudio captado.");
+    const a = $("#audio-escuta");
+    if (a.src) URL.revokeObjectURL(a.src);
+    a.src = URL.createObjectURL(await r.blob());
+    a.style.display = "block";
+    a.play().catch(() => {});
+  } catch (err) { aviso(err.message, true); }
+  finally { e.target.disabled = false; }
+});
+
+// ---------------- desligar ----------------
+let desligando = false;
+$("#btn-desligar").addEventListener("click", async e => {
+  if (!confirm("Desligar o LUMNA agora? Os alertas param até ligar de novo na tomada.")) return;
+  try {
+    const j = await api("/api/sistema/desligar", { confirmar: true }, e.target);
+    if (j && j.ok && !/demonstra/i.test(j.mensagem)) {
+      desligando = true;
+      e.target.disabled = true;
+      e.target.textContent = "Desligando… aguarde a luz verde parar";
+    }
+  } catch {}
+});
+
+// ---------------- histórico ----------------
+function atualizarHistorico() {
+  const cores = Object.fromEntries(estado.categorias.map(c => [c.id, c.cor]));
+  const h = estado.historico;
+  $("#lista-historico").innerHTML = h.length ? h.map(x => `
+    <li><span class="bolinha" style="background:${cores[x.categoria]}"></span>
+      <span>${x.icone} <b>${esc(x.nome)}</b>${x.ativo ? " · <i>aceso agora</i>" : ""}</span>
+      <span class="hist-tempo">há ${textoTempo(x.ha_segundos)}<br>aceso por ${textoTempo(x.duracao_s)}</span></li>`).join("")
+    : `<li class="vazio">Nenhum alerta ainda.</li>`;
+}
+
+// ---------------- laço ----------------
+async function atualizar() {
+  try {
+    const r = await fetch("/api/estado", { cache: "no-store" });
+    estado = await r.json();
+    atualizarAgora(); atualizarModo(); atualizarCategorias(); atualizarTelegram(); atualizarHistorico();
+  } catch {
+    const pil = $("#status-sistema"); pil.className = "pilula erro";
+    pil.textContent = desligando ? "Desligado" : "Sem conexão";
+  }
+}
+
+(async () => {
+  await atualizar();
+  carregarMicrofones();
+  setInterval(atualizar, 2000);
+})();
+</script>
+</body>
+</html>
