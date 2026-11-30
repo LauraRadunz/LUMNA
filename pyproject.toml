@@ -1,0 +1,21 @@
+[project]
+name = "tcc-acessibilidade-auditiva"
+version = "0.1.0"
+description = "Reconhecimento de sons com YAMNet para acessibilidade auditiva, rodando em Raspberry Pi"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "tensorflow>=2.20,<3",      # roda o modelo YAMNet
+    "tensorflow-hub>=0.16",     # hub.load(...) baixa o YAMNet
+    "numpy",                    # manipulação do áudio
+    "sounddevice>=0.4",         # captura do microfone (precisa do libportaudio2 no sistema)
+    "requests>=2.31",           # envio das notificações pro Telegram
+    "scipy",                    # só usado no testeClasses.py (resample de arquivo)
+    "soundfile",                # só usado no testeClasses.py (ler arquivo de áudio)
+]
+
+[tool.poetry]
+package-mode = false            # é um projeto de scripts, não uma biblioteca para publicar
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
