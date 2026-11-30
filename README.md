@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/imagens/logo.png" width="160" alt="Logo do LUMNA">
+  <img src="docs/imagens/logo.jpg" width="160" alt="Logo do LUMNA">
 </p>
 
 <h1 align="center">LUMNA</h1>
