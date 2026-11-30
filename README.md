@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/imagens/logo.jpg" width="160" alt="Logo do LUMNA">
+  <img src="docs/imagens/logo.png" width="160" alt="Logo do LUMNA">
 </p>
 
 <h1 align="center">LUMNA</h1>
@@ -79,8 +79,7 @@ Os detalhes de cada etapa estão no artigo e na pasta [`testes/`](testes).
 - Laura Radünz Pedro – lauraradunzpedro@gmail.com
 - Emanuella Bedim Zaniolo – zaniolo.emanuella@gmail.com
 
-Orientação: Thiago Berticelli Ló e Roberta Vanessa Rojo Parcianello 
+Orientação: 
 
 ## Licença
 
-[ESCOLHER A LICENÇA, por exemplo MIT]
