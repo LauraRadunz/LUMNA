@@ -74,7 +74,7 @@ Os detalhes de cada etapa estão no artigo e na pasta [`testes/`](testes).
 
 ## Vídeo e imagens
 
-- Vídeo do sistema funcionando: [LINK DO VÍDEO]
+- Vídeo do sistema funcionando: em breve
 - Fotos do protótipo: [`docs/imagens/`](docs/imagens)
 
 ## Autoras
