@@ -7,6 +7,8 @@ Abra no celular ou computador conectado ao mesmo Wi-Fi:
 
 Segurança:
   - o token do Telegram NUNCA volta para o navegador (só os 4 últimos caracteres);
+  - as ações (POST) só são aceitas em JSON, o que impede outras páginas abertas
+    no navegador de mandar comandos para o LUMNA;
   - só os arquivos da pasta web/ são servidos; a pasta dados/ não fica acessível.
 """
 
@@ -281,6 +283,13 @@ def criar_servidor(config, detector, leds, porta=8080):
         def do_POST(self):
             caminho = urlparse(self.path).path
             try:
+                # Só aceita pedidos em JSON, como os que o próprio site envia. O navegador
+                # não deixa outra página mandar esse cabeçalho para cá sem permissão, então
+                # um site qualquer aberto no celular não consegue desligar o LUMNA nem
+                # trocar o token do Telegram.
+                tipo = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+                if tipo != "application/json":
+                    return self._json({"erro": "Envie os dados em JSON."}, 415)
                 tamanho = int(self.headers.get("Content-Length") or 0)
                 if tamanho > TAMANHO_MAX_CORPO:
                     return self._json({"erro": "Pedido grande demais."}, 413)
