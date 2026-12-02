@@ -57,10 +57,11 @@ Pelo celular, a pessoa liga e desliga cada categoria, escolhe as cores, define q
 
 O passo a passo completo (Raspberry, ESP32 e Telegram) está em [`sistema/README.md`](sistema/README.md).
 
-Para só ver o site funcionando, sem microfone e sem TensorFlow, basta ter Python 3 e rodar:
+Para só ver o site funcionando, sem microfone e sem TensorFlow, basta ter Python 3 com o numpy e rodar:
 
 ```bash
 cd sistema
+pip install numpy
 python3 demo.py
 ```
 

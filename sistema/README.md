@@ -125,9 +125,10 @@ Todos os ESP32 da rede recebem os comandos por **broadcast**, sem configurar IP.
 
 ## 7. Modo demonstração
 
-Para testar o site e os ESP32 sem microfone e sem TensorFlow, em qualquer computador com Python 3:
+Para testar o site e os ESP32 sem microfone e sem TensorFlow, em qualquer computador com Python 3 e o numpy:
 
 ```bash
+pip install numpy
 python3 demo.py
 ```
 
