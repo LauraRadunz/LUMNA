@@ -1,13 +1,12 @@
 # Sons usados nos testes
 
-Usamos quatro tipos de som:
+Usamos cinco tipos de som:
 
 - vídeos do YouTube (links abaixo), tocados pelo alto-falante de um celular;
 - botões de efeitos sonoros do site [Myinstants](https://www.myinstants.com/pt/index/br/), também tocados pelo celular;
 - os toques e sons de notificação de um celular Samsung Galaxy (Android), tocados direto pelo aparelho;
-- sons reais da casa: batidas em portas, portas fechando, a campainha da residência e o celular vibrando na mesa.
-
-Além disso, no início do ano baixamos alguns sons para os testes preliminares. Eles ficam na pasta [`sons-baixados/`](sons-baixados).
+- sons reais da casa: batidas em portas, portas fechando, a campainha da residência e o celular vibrando na mesa;
+- sons que baixamos no início do ano para os testes preliminares, que ficam na pasta [`sons-baixados/`](sons-baixados).
 
 As listas abaixo trazem os vídeos usados em cada categoria, sem repetição. Os nomes dos sons testados estão nas tabelas de cada categoria e no artigo.
 
