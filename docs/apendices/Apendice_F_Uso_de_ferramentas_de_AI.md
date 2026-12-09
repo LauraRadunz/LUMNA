@@ -7,7 +7,8 @@ Versão completa da Seção 7 (Ferramentas de Apoio à Pesquisa e Redação) do 
 Durante o desenvolvimento deste trabalho, foram utilizadas ferramentas de AI generativa como apoio em etapas específicas, todas registradas na declaração de uso de AI generativa que acompanha o artigo.
 
 - No início do trabalho, o Gemini foi usado para orientar a estrutura de um artigo científico.
-- Gemini e Claude foram usados na revisão ortográfica, gramatical, de coesão e de coerência dos textos escritos pelas autoras e na organização em parágrafos de informações já levantadas por elas, como a descrição e os resultados dos testes, e foram usados na formatação final no modelo da SBC.
+- Gemini e Claude foram usados na revisão ortográfica, gramatical, de coesão e de coerência dos textos escritos pelas autoras e no aprimoramento da redação de trechos em que elas já haviam reunido as informações, como a descrição e os resultados dos testes.
+- O Claude fez a formatação final no modelo da SBC.
 - ChatGPT, Gemini e Claude auxiliaram na busca de referências bibliográficas, como complemento das buscas manuais, e na identificação de erros no código.
 - O NotebookLM foi usado apenas para transcrever literalmente os áudios gravados durante os testes.
 - O Gemini também gerou a imagem da logo, a partir do nome e da descrição do sistema definidos pelas autoras.
@@ -22,7 +23,7 @@ O Claude também foi usado na construção da interface web de configuração, a
 
 ## F.3 Nas figuras, nos números e no repositório
 
-O Claude automatizou o cálculo das medianas apresentadas na Seção 5.1 do artigo, a partir dos valores registrados pelo sistema, desenhou a Figura 7 a partir do conteúdo definido pelas autoras e ajudou a organizar os arquivos do projeto para o repositório público no GitHub, formato com o qual as autoras não tinham experiência.
+O Claude deu suporte ao cálculo das medianas apresentadas na Seção 5.1 do artigo, a partir dos valores registrados pelo sistema, para evitar erros numéricos, desenhou a Figura 7 a partir do conteúdo definido pelas autoras e ajudou a organizar os arquivos do projeto para o repositório público no GitHub, formato com o qual as autoras não tinham experiência.
 
 ## F.4 Autoria
 
